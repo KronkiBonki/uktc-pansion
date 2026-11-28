@@ -114,7 +114,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .orElseThrow(() -> new NotFoundException("Заявката не е намерена или вече е обработена."));
 
         User student = request.getStudent();
-        if (staff.getRole() == Role.COUNSELOR && staff.getDormitory() != student.getDormitory()) {
+        if (staff.getRole() == Role.COUNSELOR && staff.getDormitory() != null
+                && staff.getDormitory() != student.getDormitory()) {
             throw new ForbiddenException("Нямате достъп до заявки от друго общежитие.");
         }
         if (reviewSignature == null || !reviewSignature.startsWith("data:image/")) {
@@ -159,7 +160,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
             }
 
             User student = request.getStudent();
-            if (staff.getRole() == Role.COUNSELOR && staff.getDormitory() != student.getDormitory()) {
+            if (staff.getRole() == Role.COUNSELOR && staff.getDormitory() != null
+                && staff.getDormitory() != student.getDormitory()) {
                 skipped++;
                 continue;
             }

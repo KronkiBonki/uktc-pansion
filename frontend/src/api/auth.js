@@ -266,3 +266,9 @@ export const deleteAnnouncement = async (token, id) =>
     method: "DELETE",
     headers: authHeaders(token),
   });
+
+// --- Counselor duty --------------------------------------------------------
+
+// dormitory: "1", "2" or "both"
+export const setDuty = async (token, dormitory) =>
+  requestJson(`${API_BASE}/users/me/duty`, jsonBody(token, "PUT", { dormitory }));

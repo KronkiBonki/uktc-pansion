@@ -1,6 +1,7 @@
 package bg.uktc.pansion.service;
 
 import bg.uktc.pansion.domain.entity.User;
+import bg.uktc.pansion.domain.enums.Dormitory;
 import bg.uktc.pansion.service.command.ManagedUserCommand;
 import bg.uktc.pansion.service.command.RegisterCommand;
 import bg.uktc.pansion.service.command.UpdateUserCommand;
@@ -24,6 +25,9 @@ public interface UserService {
     User updateUser(UpdateUserCommand command);
 
     void deleteUser(Long targetUserId, Long actingUserId);
+
+    /** Counselors: the dorm they are on duty in today ({@code null} = both dorms). */
+    User setDutyDormitory(Long userId, Dormitory dormitory);
 
     /** Sets the current user's profile picture ({@code dataUrl = null} removes it). */
     User updateAvatar(Long userId, String dataUrl);

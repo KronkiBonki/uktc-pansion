@@ -29,13 +29,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     /**
      * Emails that should be notified about events in a given dormitory: all admins plus the
-     * counselors of that dormitory (or all counselors when {@code dormitory} is null).
+     * counselors on duty there today - those set to that dormitory or to both (dormitory null).
+     * With {@code dormitory} null, all counselors.
      */
     @Query("""
             select distinct u.email from User u
             where u.role = bg.uktc.pansion.domain.enums.Role.ADMIN
                or (u.role = bg.uktc.pansion.domain.enums.Role.COUNSELOR
-                   and (:dormitory is null or u.dormitory = :dormitory))
+                   and (:dormitory is null or u.dormitory is null or u.dormitory = :dormitory))
             """)
     List<String> findStaffEmailsForDormitory(@Param("dormitory") bg.uktc.pansion.domain.enums.Dormitory dormitory);
 

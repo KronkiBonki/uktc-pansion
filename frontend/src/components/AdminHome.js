@@ -42,6 +42,7 @@ import CalendarPanel from "./CalendarPanel";
 import SignaturePad from "./SignaturePad";
 import Avatar from "./Avatar";
 import { AnnouncementsPreview } from "./Announcements";
+import DutySwitch, { dutyLabel } from "./DutySwitch";
 import { formatDateOnlyBg, formatDateTimeBg, formatTimeBg } from "../utils/dateTime";
 import { validatePassword } from "../utils/passwordPolicy";
 
@@ -100,7 +101,10 @@ const normalizeManagedUserPayload = (form) => ({
   password: form.password,
   role: form.role,
   dormitory:
-    form.role === "admin" || form.role === "maintenance" || form.email.trim().toLowerCase() === SYSTEM_ADMIN_EMAIL
+    form.role === "admin" ||
+    form.role === "maintenance" ||
+    form.dormitory === "both" ||
+    form.email.trim().toLowerCase() === SYSTEM_ADMIN_EMAIL
       ? null
       : form.dormitory,
   room: form.role === "student" ? form.room.trim() || null : null,
@@ -115,7 +119,8 @@ const validateManagedUserForm = (form, { requirePassword }) => {
 
   const effectiveRole =
     form.email.trim().toLowerCase() === SYSTEM_ADMIN_EMAIL ? "admin" : form.role;
-  if (!["admin", "maintenance"].includes(effectiveRole) && !["1", "2"].includes(form.dormitory)) {
+  const allowedDorms = effectiveRole === "counselor" ? ["1", "2", "both"] : ["1", "2"];
+  if (!["admin", "maintenance"].includes(effectiveRole) && !allowedDorms.includes(form.dormitory)) {
     return "Изберете общежитие.";
   }
 
@@ -401,7 +406,7 @@ const AdminHome = () => {
       email: user.email || "",
       password: "",
       role: user.role || "student",
-      dormitory: user.dormitory || "1",
+      dormitory: user.dormitory || (user.role === "counselor" ? "both" : "1"),
       room: user.room || "",
     });
   };
@@ -579,6 +584,7 @@ const AdminHome = () => {
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               Влезли сте като <span className="font-semibold">{currentUser?.full_name}</span> ({getRoleLabel(currentUser?.role)}).
+              {currentUser?.role === "counselor" && <> Днес: <span className="font-semibold">{dutyLabel(currentUser?.dormitory)}</span>.</>}
             </p>
           </div>
 
@@ -592,6 +598,16 @@ const AdminHome = () => {
             {lastUpdated ? `Обновено в ${formatTimeBg(lastUpdated)}` : "Обнови"}
           </button>
         </div>
+
+        {currentUser?.role === "counselor" && (
+          <DutySwitch
+            user={currentUser}
+            onChange={async (nextUser) => {
+              setCurrentUser(nextUser);
+              await refreshEverything();
+            }}
+          />
+        )}
 
         <AnnouncementsPreview limit={2} />
 
@@ -1024,6 +1040,7 @@ const AdminHome = () => {
                 >
                   <option value="1">Общежитие 1</option>
                   <option value="2">Общежитие 2</option>
+                  {newUserForm.role === "counselor" && <option value="both">И двете</option>}
                 </select>
                 {newUserForm.role === "student" && (
                   <input
@@ -1081,6 +1098,7 @@ const AdminHome = () => {
                           >
                             <option value="1">Общежитие 1</option>
                             <option value="2">Общежитие 2</option>
+                            {editingUserForm.role === "counselor" && <option value="both">И двете</option>}
                           </select>
                           {editingUserForm.role === "student" && (
                             <input

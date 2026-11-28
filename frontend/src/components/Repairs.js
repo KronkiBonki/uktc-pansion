@@ -10,6 +10,7 @@ import {
 } from "../api/auth";
 import { formatDateTimeBg } from "../utils/dateTime";
 import { AnnouncementsPreview } from "./Announcements";
+import DutySwitch from "./DutySwitch";
 
 export const REPAIR_CATEGORIES = [
   { value: "door", label: "Врата / брава" },
@@ -378,6 +379,17 @@ const Repairs = () => {
         </div>
         {error && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
         {user?.role === "maintenance" && <AnnouncementsPreview limit={2} />}
+        {user?.role === "counselor" && (
+          <DutySwitch
+            user={user}
+            onChange={async (nextUser) => {
+              setUser(nextUser);
+              const token = localStorage.getItem("token");
+              const data = await getRepairRequests(token);
+              setRequests(Array.isArray(data) ? data : []);
+            }}
+          />
+        )}
         {loading ? (
           <div className="py-12 text-center text-slate-400">Зареждане...</div>
         ) : staffView ? (

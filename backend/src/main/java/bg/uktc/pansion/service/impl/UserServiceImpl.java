@@ -142,7 +142,7 @@ public class UserServiceImpl implements UserService {
         Role role = rolePolicy.normalizeManagedRole(command.role(), email);
         Dormitory dormitory = role.hasDormitory() ? command.dormitory() : null;
         String room = role == Role.STUDENT ? validator.normalizeRoom(command.room()) : null;
-        if (role.hasDormitory()) {
+        if (role.requiresDormitory()) {
             validator.validateDormitory(dormitory);
         }
 
@@ -181,6 +181,17 @@ public class UserServiceImpl implements UserService {
         return userRepository.save(user);
     }
 
+    @Override
+    @Transactional
+    public User setDutyDormitory(Long userId, Dormitory dormitory) {
+        User user = getCurrentUser(userId);
+        if (user.getRole() != Role.COUNSELOR) {
+            throw new BadRequestException("Само възпитателите избират общежитие за деня.");
+        }
+        user.setDormitory(dormitory);
+        return userRepository.save(user);
+    }
+
     private void validateNewUser(String name, String email, String password, Role role, Dormitory dormitory) {
         if (name.isBlank() || email.isBlank() || password == null || password.isBlank()) {
             throw new BadRequestException("Всички полета са задължителни.");
@@ -188,7 +199,7 @@ public class UserServiceImpl implements UserService {
         validator.validateFullName(name);
         validator.validateEmail(email);
         passwordPolicy.validateStrength(password);
-        if (role.hasDormitory()) {
+        if (role.requiresDormitory()) {
             validator.validateDormitory(dormitory);
         }
     }

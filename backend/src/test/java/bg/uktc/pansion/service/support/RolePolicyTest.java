@@ -57,4 +57,12 @@ class RolePolicyTest {
         assertThat(Role.MAINTENANCE.isStaff()).isFalse();
         assertThat(Role.STUDENT.canManageRepairs()).isFalse();
     }
+
+    @Test
+    void onlyStudentsMustHaveADorm() {
+        assertThat(Role.STUDENT.requiresDormitory()).isTrue();
+        assertThat(Role.COUNSELOR.requiresDormitory()).isFalse();
+        assertThat(Role.ADMIN.requiresDormitory()).isFalse();
+        assertThat(Role.MAINTENANCE.requiresDormitory()).isFalse();
+    }
 }

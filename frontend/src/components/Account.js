@@ -94,7 +94,6 @@ const Account = () => {
   }
 
   const roleLabel = ROLE_LABELS[user.role] || ROLE_LABELS.student;
-  const hasDormitory = user.role === "student" || user.role === "counselor";
   const roleIcon =
     user.role === "admin" ? (
       <FaShieldAlt size={13} />
@@ -190,11 +189,18 @@ const Account = () => {
                   year: "numeric",
                 })}
               />
-              {hasDormitory && (
+              {user.role === "student" && (
                 <InfoRow
                   icon={<FaUserGraduate size={13} />}
                   label="Общежитие"
                   value={user.dormitory ? `Общежитие ${user.dormitory}` : "Няма избрано"}
+                />
+              )}
+              {user.role === "counselor" && (
+                <InfoRow
+                  icon={<FaUserGraduate size={13} />}
+                  label="Днес дежури в"
+                  value={user.dormitory ? `Общежитие ${user.dormitory}` : "И двете общежития"}
                 />
               )}
               {user.role === "student" && (

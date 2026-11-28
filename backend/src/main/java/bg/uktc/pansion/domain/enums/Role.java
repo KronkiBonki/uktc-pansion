@@ -35,6 +35,11 @@ public enum Role implements PersistableEnum {
         return this == ADMIN || this == COUNSELOR || this == MAINTENANCE;
     }
 
+    /** Students must belong to a dorm; counselors may be on duty in one dorm or both (none set). */
+    public boolean requiresDormitory() {
+        return this == STUDENT;
+    }
+
     /** Students and counselors belong to one dorm; admins and maintenance workers cover both. */
     public boolean hasDormitory() {
         return this == STUDENT || this == COUNSELOR;
