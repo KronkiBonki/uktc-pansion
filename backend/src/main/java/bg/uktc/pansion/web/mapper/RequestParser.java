@@ -51,6 +51,18 @@ public final class RequestParser {
         }
     }
 
+    /** "all" (or empty) means everyone; "1"/"2" a dorm. */
+    public static Dormitory audience(String value) {
+        if (value == null || value.isBlank() || "all".equalsIgnoreCase(value.trim())) {
+            return null;
+        }
+        Dormitory dormitory = Dormitory.fromValue(value);
+        if (dormitory == null) {
+            throw new BadRequestException("Невалидна аудитория.");
+        }
+        return dormitory;
+    }
+
     public static LocalDate requiredDate(String value) {
         LocalDate parsed = optionalDate(value);
         if (parsed == null) {

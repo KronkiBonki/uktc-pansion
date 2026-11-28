@@ -9,6 +9,7 @@ import {
 } from "../api/auth";
 import SignaturePad from "./SignaturePad";
 import CalendarPanel from "./CalendarPanel";
+import { AnnouncementsPreview } from "./Announcements";
 import { formatDateTimeBg } from "../utils/dateTime";
 import {
   deriveEffectiveStatus,
@@ -241,6 +242,8 @@ const Home = () => {
           <h1 className="text-xl font-bold text-gray-900 break-words">Здравей, {user?.full_name || "..."}</h1>
           <p className="text-gray-400 text-sm">Актуализирай своето присъствие и следи календара</p>
         </div>
+
+        <AnnouncementsPreview />
 
         <div className="grid gap-5 xl:grid-cols-[1.1fr,0.9fr]">
           <div className="space-y-5">

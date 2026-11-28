@@ -1,5 +1,6 @@
 package bg.uktc.pansion.service.impl;
 
+import bg.uktc.pansion.domain.entity.Announcement;
 import bg.uktc.pansion.domain.entity.RepairRequest;
 import bg.uktc.pansion.domain.entity.StudentStatus;
 import bg.uktc.pansion.domain.entity.User;
@@ -8,6 +9,7 @@ import bg.uktc.pansion.domain.enums.Dormitory;
 import bg.uktc.pansion.domain.enums.EnrollmentStatus;
 import bg.uktc.pansion.domain.enums.RepairStatus;
 import bg.uktc.pansion.domain.enums.Role;
+import bg.uktc.pansion.repository.AnnouncementRepository;
 import bg.uktc.pansion.repository.RepairRequestRepository;
 import bg.uktc.pansion.repository.StudentStatusRepository;
 import bg.uktc.pansion.service.NotificationFeedItem;
@@ -18,7 +20,9 @@ import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,15 +32,21 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
 
     private final StudentStatusRepository statusRepository;
     private final RepairRequestRepository repairRepository;
+    private final AnnouncementRepository announcementRepository;
+    private final Clock clock;
     private final UserService userService;
     private final DateTimeService dateTime;
 
     public NotificationFeedServiceImpl(StudentStatusRepository statusRepository,
                                        RepairRequestRepository repairRepository,
+                                       AnnouncementRepository announcementRepository,
+                                       Clock clock,
                                        UserService userService,
                                        DateTimeService dateTime) {
         this.statusRepository = statusRepository;
         this.repairRepository = repairRepository;
+        this.announcementRepository = announcementRepository;
+        this.clock = clock;
         this.userService = userService;
         this.dateTime = dateTime;
     }
@@ -46,13 +56,37 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
     public List<NotificationFeedItem> getFeed(Long userId) {
         User user = userService.getCurrentUser(userId);
         Instant now = dateTime.now();
+        List<NotificationFeedItem> items = new ArrayList<>();
         if (user.isStaff()) {
-            return staffFeed(user, now);
+            items.addAll(staffFeed(user, now));
+        } else if (user.getRole() == Role.MAINTENANCE) {
+            items.addAll(newRepairs(null));
+        } else {
+            items.addAll(studentFeed(user));
         }
-        if (user.getRole() == Role.MAINTENANCE) {
-            return newRepairs(null);
+        items.addAll(recentAnnouncements(user, now));
+        return items;
+    }
+
+    /** Announcements from the last 3 days that this user can see, shown in the bell. */
+    private List<NotificationFeedItem> recentAnnouncements(User user, Instant now) {
+        Instant since = now.minus(Duration.ofDays(3));
+        List<NotificationFeedItem> items = new ArrayList<>();
+        for (Announcement announcement : announcementRepository.findVisible(user.getDormitory(), LocalDate.now(clock))) {
+            if (announcement.getCreatedAt() == null || announcement.getCreatedAt().isBefore(since)) {
+                continue;
+            }
+            items.add(new NotificationFeedItem(
+                    "announcement-" + announcement.getId(),
+                    "announcement",
+                    announcement.isImportant() ? "warning" : "info",
+                    announcement.isImportant() ? "Важно: " + announcement.getTitle() : announcement.getTitle(),
+                    announcement.getBody().length() > 120
+                            ? announcement.getBody().substring(0, 117) + "..."
+                            : announcement.getBody(),
+                    announcement.getCreatedAt()));
         }
-        return studentFeed(user);
+        return items;
     }
 
     private List<NotificationFeedItem> staffFeed(User staff, Instant now) {

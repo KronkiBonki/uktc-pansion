@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaSignOutAlt, FaTools } from "react-icons/fa";
+import { FaBell, FaBullhorn, FaSignOutAlt, FaTools } from "react-icons/fa";
 import { getCurrentUser, getNotificationFeed } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
@@ -126,7 +126,7 @@ const Navbar = () => {
           </Link>
 
           {token ? (
-            <div className="grid grid-cols-5 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
               <Link
                 to="/"
                 className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors ${
@@ -136,6 +136,17 @@ const Navbar = () => {
                 }`}
               >
                 Начало
+              </Link>
+              <Link
+                to="/announcements"
+                className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                  isActive("/announcements")
+                    ? "bg-white/20 text-white"
+                    : "text-red-100 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <FaBullhorn size={13} />
+                Съобщения
               </Link>
               <Link
                 to="/repairs"

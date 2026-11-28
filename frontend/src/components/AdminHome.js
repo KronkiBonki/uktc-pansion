@@ -41,6 +41,7 @@ import {
 import CalendarPanel from "./CalendarPanel";
 import SignaturePad from "./SignaturePad";
 import Avatar from "./Avatar";
+import { AnnouncementsPreview } from "./Announcements";
 import { formatDateOnlyBg, formatDateTimeBg, formatTimeBg } from "../utils/dateTime";
 import { validatePassword } from "../utils/passwordPolicy";
 
@@ -591,6 +592,8 @@ const AdminHome = () => {
             {lastUpdated ? `Обновено в ${formatTimeBg(lastUpdated)}` : "Обнови"}
           </button>
         </div>
+
+        <AnnouncementsPreview limit={2} />
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard value={totalEnrolled} label="Записани тази седмица" tone="green" />

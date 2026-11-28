@@ -30,6 +30,11 @@ public enum Role implements PersistableEnum {
         return this == ADMIN || this == COUNSELOR || this == MAINTENANCE;
     }
 
+    /** Who may post announcements: admins, counselors (own dorm) and maintenance workers. */
+    public boolean canPostAnnouncements() {
+        return this == ADMIN || this == COUNSELOR || this == MAINTENANCE;
+    }
+
     /** Students and counselors belong to one dorm; admins and maintenance workers cover both. */
     public boolean hasDormitory() {
         return this == STUDENT || this == COUNSELOR;

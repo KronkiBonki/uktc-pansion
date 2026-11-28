@@ -4,6 +4,7 @@ import bg.uktc.pansion.domain.enums.Dormitory;
 import bg.uktc.pansion.domain.enums.RepairCategory;
 import bg.uktc.pansion.domain.enums.RepairStatus;
 import bg.uktc.pansion.domain.enums.Role;
+import bg.uktc.pansion.notification.event.AnnouncementPublishedEvent;
 import bg.uktc.pansion.notification.event.CalendarEventChangedEvent;
 import bg.uktc.pansion.notification.event.EmailVerificationRequestedEvent;
 import bg.uktc.pansion.notification.event.EnrollmentConfirmedEvent;
@@ -268,6 +269,15 @@ public class NotificationDispatcher {
                 "Заявка за ремонт: " + repairStatusLabel(event.status()),
                 body.toString(),
                 "repair_status_" + event.status().getValue());
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onAnnouncementPublished(AnnouncementPublishedEvent event) {
+        notifications.sendMany(event.recipientEmails(),
+                (event.important() ? "ВАЖНО: " : "Ново съобщение: ") + event.title(),
+                event.body() + "\n\n— " + event.authorName() + "\n\nТова е автоматично известие от UKTC Pansion.",
+                event.important() ? "announcement_important" : "announcement");
     }
 
     private String repairStatusLabel(RepairStatus status) {

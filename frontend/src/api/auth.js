@@ -242,3 +242,27 @@ export const removeAvatar = async (token) =>
     method: "DELETE",
     headers: authHeaders(token),
   });
+
+// --- Announcements ---------------------------------------------------------
+
+export const getAnnouncements = async (token) =>
+  requestJson(`${API_BASE}/announcements`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const getManagedAnnouncements = async (token) =>
+  requestJson(`${API_BASE}/announcements/manage`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const createAnnouncement = async (token, payload) =>
+  requestJson(`${API_BASE}/announcements`, jsonBody(token, "POST", payload));
+
+export const updateAnnouncement = async (token, id, payload) =>
+  requestJson(`${API_BASE}/announcements/${id}`, jsonBody(token, "PUT", payload));
+
+export const deleteAnnouncement = async (token, id) =>
+  requestJson(`${API_BASE}/announcements/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });

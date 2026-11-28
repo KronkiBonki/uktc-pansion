@@ -1,5 +1,6 @@
 package bg.uktc.pansion.web.mapper;
 
+import bg.uktc.pansion.domain.entity.Announcement;
 import bg.uktc.pansion.domain.entity.CalendarEvent;
 import bg.uktc.pansion.domain.entity.EmailNotification;
 import bg.uktc.pansion.domain.entity.RepairRequest;
@@ -12,6 +13,7 @@ import bg.uktc.pansion.repository.projection.OccupancyRow;
 import bg.uktc.pansion.service.CalendarSnapshot;
 import bg.uktc.pansion.service.NotificationFeedItem;
 import bg.uktc.pansion.service.RosterEntry;
+import bg.uktc.pansion.web.dto.response.AnnouncementResponse;
 import bg.uktc.pansion.web.dto.response.AttendanceResponse;
 import bg.uktc.pansion.web.dto.response.CalendarDataResponse;
 import bg.uktc.pansion.web.dto.response.CalendarEventResponse;
@@ -161,6 +163,24 @@ public final class ApiMapper {
                 handledBy == null ? null : handledBy.getFullName(),
                 request.getCreatedAt(),
                 request.getUpdatedAt());
+    }
+
+    public static AnnouncementResponse toAnnouncement(Announcement announcement) {
+        User author = announcement.getAuthor();
+        return new AnnouncementResponse(
+                announcement.getId(),
+                announcement.getTitle(),
+                announcement.getBody(),
+                announcement.getDormitory() == null ? "all" : announcement.getDormitory().getValue(),
+                announcement.isImportant(),
+                announcement.getVisibleUntil(),
+                announcement.isEmailed(),
+                author == null ? null : author.getId(),
+                author == null ? null : author.getFullName(),
+                author == null ? null : value(author.getRole()),
+                author == null ? null : author.getAvatar(),
+                announcement.getCreatedAt(),
+                announcement.getUpdatedAt());
     }
 
     public static RosterEntryResponse toRosterEntry(RosterEntry entry) {
