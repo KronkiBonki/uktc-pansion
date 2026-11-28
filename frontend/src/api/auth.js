@@ -213,3 +213,21 @@ export const clearNotifications = async (token) =>
     method: "DELETE",
     headers: authHeaders(token),
   });
+
+// --- Repair requests -------------------------------------------------------
+
+export const createRepairRequest = async (token, payload) =>
+  requestJson(`${API_BASE}/repairs`, jsonBody(token, "POST", payload));
+
+export const getMyRepairRequests = async (token) =>
+  requestJson(`${API_BASE}/repairs/mine`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const getRepairRequests = async (token) =>
+  requestJson(`${API_BASE}/repairs`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const changeRepairStatus = async (token, id, status, comment) =>
+  requestJson(`${API_BASE}/repairs/${id}/status`, jsonBody(token, "PUT", { status, comment }));

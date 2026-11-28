@@ -1,11 +1,14 @@
 package bg.uktc.pansion.service.impl;
 
+import bg.uktc.pansion.domain.entity.RepairRequest;
 import bg.uktc.pansion.domain.entity.StudentStatus;
 import bg.uktc.pansion.domain.entity.User;
 import bg.uktc.pansion.domain.enums.ApprovalStatus;
 import bg.uktc.pansion.domain.enums.Dormitory;
 import bg.uktc.pansion.domain.enums.EnrollmentStatus;
+import bg.uktc.pansion.domain.enums.RepairStatus;
 import bg.uktc.pansion.domain.enums.Role;
+import bg.uktc.pansion.repository.RepairRequestRepository;
 import bg.uktc.pansion.repository.StudentStatusRepository;
 import bg.uktc.pansion.service.NotificationFeedItem;
 import bg.uktc.pansion.service.NotificationFeedService;
@@ -24,13 +27,16 @@ import java.util.List;
 public class NotificationFeedServiceImpl implements NotificationFeedService {
 
     private final StudentStatusRepository statusRepository;
+    private final RepairRequestRepository repairRepository;
     private final UserService userService;
     private final DateTimeService dateTime;
 
     public NotificationFeedServiceImpl(StudentStatusRepository statusRepository,
+                                       RepairRequestRepository repairRepository,
                                        UserService userService,
                                        DateTimeService dateTime) {
         this.statusRepository = statusRepository;
+        this.repairRepository = repairRepository;
         this.userService = userService;
         this.dateTime = dateTime;
     }
@@ -57,6 +63,18 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
                     request.getStudent().getFullName() + " — " + request.getLocation()
                             + " (подадена " + waitedLabel(hours) + ")",
                     request.getTimestamp()));
+        }
+        for (RepairRequest repair : repairRepository.findForStaff(dormitory)) {
+            if (repair.getStatus() != RepairStatus.NEW) {
+                continue;
+            }
+            items.add(new NotificationFeedItem(
+                    "repair-" + repair.getId(),
+                    "repair_request",
+                    repair.isUrgent() ? "warning" : "info",
+                    repair.isUrgent() ? "Спешен ремонт" : "Нова заявка за ремонт",
+                    repair.getStudent().getFullName() + " — " + repair.getLocation(),
+                    repair.getCreatedAt()));
         }
         return items;
     }

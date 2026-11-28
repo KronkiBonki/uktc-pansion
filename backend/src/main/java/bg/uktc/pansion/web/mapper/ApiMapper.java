@@ -2,6 +2,7 @@ package bg.uktc.pansion.web.mapper;
 
 import bg.uktc.pansion.domain.entity.CalendarEvent;
 import bg.uktc.pansion.domain.entity.EmailNotification;
+import bg.uktc.pansion.domain.entity.RepairRequest;
 import bg.uktc.pansion.domain.entity.StudentStatus;
 import bg.uktc.pansion.domain.entity.User;
 import bg.uktc.pansion.domain.enums.Dormitory;
@@ -20,6 +21,7 @@ import bg.uktc.pansion.web.dto.response.NotificationFeedItemResponse;
 import bg.uktc.pansion.web.dto.response.NotificationResponse;
 import bg.uktc.pansion.web.dto.response.OccupancySummaryResponse;
 import bg.uktc.pansion.web.dto.response.PendingRequestResponse;
+import bg.uktc.pansion.web.dto.response.RepairRequestResponse;
 import bg.uktc.pansion.web.dto.response.RosterEntryResponse;
 import bg.uktc.pansion.web.dto.response.UserResponse;
 import bg.uktc.pansion.web.dto.response.WeekRecordResponse;
@@ -135,6 +137,25 @@ public final class ApiMapper {
                 : snapshot.attendance().stream().map(ApiMapper::toAttendance).toList();
         return new CalendarDataResponse(
                 snapshot.month(), events, snapshot.canManageEvents(), summary, attendance);
+    }
+
+    public static RepairRequestResponse toRepairRequest(RepairRequest request) {
+        User student = request.getStudent();
+        User handledBy = request.getHandledBy();
+        return new RepairRequestResponse(
+                request.getId(),
+                student.getId(),
+                student.getFullName(),
+                value(student.getDormitory()),
+                request.getLocation(),
+                value(request.getCategory()),
+                request.getDescription(),
+                request.isUrgent(),
+                value(request.getStatus()),
+                request.getStaffComment(),
+                handledBy == null ? null : handledBy.getFullName(),
+                request.getCreatedAt(),
+                request.getUpdatedAt());
     }
 
     public static RosterEntryResponse toRosterEntry(RosterEntry entry) {

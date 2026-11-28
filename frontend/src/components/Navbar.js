@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaSignOutAlt, FaUserCircle } from "react-icons/fa";
+import { FaBell, FaSignOutAlt, FaTools, FaUserCircle } from "react-icons/fa";
 import { getNotificationFeed } from "../api/auth";
 import { formatDateTimeBg } from "../utils/dateTime";
 
@@ -103,7 +103,7 @@ const Navbar = () => {
           </Link>
 
           {token ? (
-            <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            <div className="grid grid-cols-5 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
               <Link
                 to="/"
                 className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors ${
@@ -113,6 +113,17 @@ const Navbar = () => {
                 }`}
               >
                 Начало
+              </Link>
+              <Link
+                to="/repairs"
+                className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                  isActive("/repairs")
+                    ? "bg-white/20 text-white"
+                    : "text-red-100 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <FaTools size={13} />
+                Ремонти
               </Link>
               <Link
                 to="/account"

@@ -1,12 +1,16 @@
 package bg.uktc.pansion.notification;
 
 import bg.uktc.pansion.domain.enums.Dormitory;
+import bg.uktc.pansion.domain.enums.RepairCategory;
+import bg.uktc.pansion.domain.enums.RepairStatus;
 import bg.uktc.pansion.domain.enums.Role;
 import bg.uktc.pansion.notification.event.CalendarEventChangedEvent;
 import bg.uktc.pansion.notification.event.EmailVerificationRequestedEvent;
 import bg.uktc.pansion.notification.event.EnrollmentConfirmedEvent;
 import bg.uktc.pansion.notification.event.PasswordResetCompletedEvent;
 import bg.uktc.pansion.notification.event.PasswordResetRequestedEvent;
+import bg.uktc.pansion.notification.event.RepairRequestedEvent;
+import bg.uktc.pansion.notification.event.RepairStatusChangedEvent;
 import bg.uktc.pansion.notification.event.UnenrollmentRequestedEvent;
 import bg.uktc.pansion.notification.event.UnenrollmentReviewedEvent;
 import bg.uktc.pansion.notification.event.UserDeletedEvent;
@@ -224,6 +228,68 @@ public class NotificationDispatcher {
                         + "Линкът е валиден " + event.expiryHours() + " часа:\n"
                         + event.verificationUrl(),
                 "email_verification");
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onRepairRequested(RepairRequestedEvent event) {
+        notifications.send(event.studentEmail(), "Подадена заявка за ремонт",
+                "Заявката ви за ремонт е получена.\n\n"
+                        + "Място: " + event.location() + "\n"
+                        + "Вид: " + repairCategoryLabel(event.category()) + "\n"
+                        + "Описание: " + event.description() + "\n\n"
+                        + "Ще получите имейл, когато статусът се промени.",
+                "repair_request_user");
+
+        notifications.sendMany(event.staffEmails(),
+                (event.urgent() ? "СПЕШНО: " : "") + "Нова заявка за ремонт",
+                (event.urgent() ? "Заявката е отбелязана като спешна.\n\n" : "")
+                        + "Ученик: " + event.studentName() + "\n"
+                        + "Общежитие: " + dormitoryLabel(event.dormitory()) + "\n"
+                        + "Място: " + event.location() + "\n"
+                        + "Вид: " + repairCategoryLabel(event.category()) + "\n"
+                        + "Описание: " + event.description(),
+                event.urgent() ? "repair_request_staff_urgent" : "repair_request_staff");
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onRepairStatusChanged(RepairStatusChangedEvent event) {
+        StringBuilder body = new StringBuilder()
+                .append("Статусът на вашата заявка за ремонт е променен на \"")
+                .append(repairStatusLabel(event.status())).append("\".\n\n")
+                .append("Място: ").append(event.location()).append('\n')
+                .append("Описание: ").append(event.description()).append('\n');
+        if (event.comment() != null) {
+            body.append("Коментар: ").append(event.comment()).append('\n');
+        }
+        body.append("Обработил: ").append(event.staffName());
+        notifications.send(event.studentEmail(),
+                "Заявка за ремонт: " + repairStatusLabel(event.status()),
+                body.toString(),
+                "repair_status_" + event.status().getValue());
+    }
+
+    private String repairStatusLabel(RepairStatus status) {
+        return switch (status) {
+            case NEW -> "Нова";
+            case IN_PROGRESS -> "В процес";
+            case FIXED -> "Поправено";
+            case REJECTED -> "Отказана";
+        };
+    }
+
+    private String repairCategoryLabel(RepairCategory category) {
+        return switch (category) {
+            case DOOR -> "Врата / брава";
+            case WINDOW -> "Прозорец";
+            case HEATING -> "Отопление";
+            case PLUMBING -> "Вода / ВиК";
+            case ELECTRICITY -> "Ток / осветление";
+            case FURNITURE -> "Мебели";
+            case INTERNET -> "Интернет";
+            case OTHER -> "Друго";
+        };
     }
 
     private String roleLabel(Role role) {

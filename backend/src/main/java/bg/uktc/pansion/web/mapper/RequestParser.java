@@ -2,6 +2,8 @@ package bg.uktc.pansion.web.mapper;
 
 import bg.uktc.pansion.domain.enums.Dormitory;
 import bg.uktc.pansion.domain.enums.EnrollmentStatus;
+import bg.uktc.pansion.domain.enums.RepairCategory;
+import bg.uktc.pansion.domain.enums.RepairStatus;
 import bg.uktc.pansion.domain.enums.Role;
 import bg.uktc.pansion.exception.BadRequestException;
 
@@ -28,6 +30,22 @@ public final class RequestParser {
         }
         try {
             return EnrollmentStatus.fromValue(value);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException("Невалиден статус.");
+        }
+    }
+
+    public static RepairCategory repairCategory(String value) {
+        try {
+            return RepairCategory.fromValue(value);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException("Невалиден вид на проблема.");
+        }
+    }
+
+    public static RepairStatus repairStatus(String value) {
+        try {
+            return RepairStatus.fromValue(value);
         } catch (IllegalArgumentException exception) {
             throw new BadRequestException("Невалиден статус.");
         }
