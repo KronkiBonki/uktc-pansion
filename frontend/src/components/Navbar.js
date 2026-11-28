@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaBullhorn, FaSignOutAlt, FaTools } from "react-icons/fa";
+import { FaBell, FaBullhorn, FaClipboardCheck, FaSignOutAlt, FaTools } from "react-icons/fa";
 import { getCurrentUser, getNotificationFeed } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
@@ -126,7 +126,7 @@ const Navbar = () => {
           </Link>
 
           {token ? (
-            <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
               <Link
                 to="/"
                 className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors ${
@@ -137,6 +137,19 @@ const Navbar = () => {
               >
                 Начало
               </Link>
+              {["admin", "counselor"].includes(currentUser?.role) && (
+                <Link
+                  to="/attendance"
+                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                    isActive("/attendance")
+                      ? "bg-white/20 text-white"
+                      : "text-red-100 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <FaClipboardCheck size={13} />
+                  Присъствие
+                </Link>
+              )}
               <Link
                 to="/announcements"
                 className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${

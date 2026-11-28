@@ -25,6 +25,7 @@ function App() {
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/account" element={<Account />} />
                 <Route path="/admin" element={<AdminHome />} />
+                <Route path="/attendance" element={<AdminHome view="attendance" />} />
                 <Route path="/home" element={<Home />} />
                 <Route path="/repairs" element={<Repairs />} />
                 <Route path="/announcements" element={<Announcements />} />

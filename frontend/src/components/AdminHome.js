@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FaCheckCircle,
   FaClock,
@@ -29,6 +29,7 @@ import {
   getCurrentUser,
   getOccupancySummary,
   getPendingRequests,
+  getRepairRequests,
   getRoster,
   getRecentNotifications,
   getUsers,
@@ -131,6 +132,28 @@ const validateManagedUserForm = (form, { requirePassword }) => {
   return "";
 };
 
+const OVERVIEW_TONES = {
+  green: "border-green-100 bg-green-50 text-green-800",
+  amber: "border-amber-100 bg-amber-50 text-amber-800",
+  red: "border-red-200 bg-red-50 text-red-700",
+  slate: "border-slate-200 bg-white text-slate-800",
+};
+
+// A summary card on the overview page that links to the full section.
+const OverviewCard = ({ to, value, label, hint, tone = "slate" }) => (
+  <Link
+    to={to}
+    className={`group rounded-2xl border p-5 shadow-sm transition-shadow hover:shadow-md ${OVERVIEW_TONES[tone] || OVERVIEW_TONES.slate}`}
+  >
+    <div className="text-3xl font-bold">{value}</div>
+    <div className="mt-1 text-sm font-semibold">{label}</div>
+    <div className="mt-0.5 flex items-center justify-between text-xs opacity-80">
+      <span>{hint}</span>
+      <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
+    </div>
+  </Link>
+);
+
 const StatCard = ({ value, label, tone = "slate" }) => {
   const toneClass =
     tone === "green"
@@ -149,7 +172,10 @@ const StatCard = ({ value, label, tone = "slate" }) => {
   );
 };
 
-const AdminHome = () => {
+// One component, two pages: "overview" (Начало - a summary of everything) and
+// "attendance" (Присъствие - check-ins/check-outs, leave requests, roster, weekly board).
+const AdminHome = ({ view = "overview" }) => {
+  const isAttendance = view === "attendance";
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const [currentUser, setCurrentUser] = useState(null);
@@ -160,6 +186,7 @@ const AdminHome = () => {
   const [roster, setRoster] = useState([]);
   const [rosterSearch, setRosterSearch] = useState("");
   const [pendingRequests, setPendingRequests] = useState([]);
+  const [repairs, setRepairs] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [managedUsers, setManagedUsers] = useState([]);
   const [calendarMonth, setCalendarMonth] = useState(currentMonthValue());
@@ -211,6 +238,9 @@ const AdminHome = () => {
       getPendingRequests(token).then((data) => setPendingRequests(Array.isArray(data) ? data : [])),
       getOccupancySummary(token).then((data) => setOccupancy(data || null)),
       getRoster(token).then((data) => setRoster(Array.isArray(data) ? data : [])),
+      getRepairRequests(token)
+        .then((data) => setRepairs(Array.isArray(data) ? data : []))
+        .catch(() => setRepairs([])),
       fetchCalendar(calendarMonth),
     ];
 
@@ -566,6 +596,9 @@ const AdminHome = () => {
     URL.revokeObjectURL(url);
   };
 
+  const openRepairs = repairs.filter((repair) => repair.status === "new" || repair.status === "in_progress");
+  const urgentRepairs = openRepairs.filter((repair) => repair.urgent).length;
+
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
@@ -580,7 +613,7 @@ const AdminHome = () => {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
-              {isAdmin ? "Административен панел" : "Панел на възпитателя"}
+              {isAttendance ? "Присъствие на учениците" : isAdmin ? "Административен панел" : "Панел на възпитателя"}
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               Влезли сте като <span className="font-semibold">{currentUser?.full_name}</span> ({getRoleLabel(currentUser?.role)}).
@@ -609,8 +642,39 @@ const AdminHome = () => {
           />
         )}
 
-        <AnnouncementsPreview limit={2} />
+        {!isAttendance && (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <OverviewCard
+                to="/attendance"
+                value={occupancy ? `${occupancy.enrolled} / ${occupancy.total_students}` : "-"}
+                label="В общежитието сега"
+                hint={occupancy ? `${occupancy.away} извън · ${occupancy.pending} чакащи` : "Присъствие"}
+                tone="green"
+              />
+              <OverviewCard
+                to="/attendance"
+                value={pendingRequests.length}
+                label="Чакащи заявки за отписване"
+                hint={pendingRequests.length > 0 ? "Прегледай и подпиши" : "Няма чакащи"}
+                tone="amber"
+              />
+              <OverviewCard
+                to="/repairs"
+                value={openRepairs.length}
+                label="Отворени ремонти"
+                hint={urgentRepairs > 0 ? `${urgentRepairs} спешни` : "Няма спешни"}
+                tone={urgentRepairs > 0 ? "red" : "slate"}
+              />
+              <OverviewCard to="/announcements" value="+" label="Съобщения" hint="Публикувай съобщение" tone="slate" />
+            </div>
 
+            <AnnouncementsPreview limit={2} />
+          </>
+        )}
+
+        {isAttendance && (
+          <>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard value={totalEnrolled} label="Записани тази седмица" tone="green" />
           <StatCard value={totalUnenrolled} label="Отписани тази седмица" tone="red" />
@@ -667,6 +731,10 @@ const AdminHome = () => {
           </div>
         )}
 
+          </>
+        )}
+
+        {!isAttendance && (
         <CalendarPanel
           title={isAdmin ? "Календар и дневна справка" : "Календар"}
           month={calendarMonth}
@@ -679,7 +747,10 @@ const AdminHome = () => {
           onDeleteEvent={handleDeleteEvent}
           createState={eventState}
         />
+        )}
 
+        {isAttendance && (
+          <>
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex items-center gap-2 mb-4">
             <FaClock className="text-amber-600" />
@@ -974,7 +1045,10 @@ const AdminHome = () => {
           </div>
         </section>
 
-        {isAdmin && (
+          </>
+        )}
+
+        {isAdmin && !isAttendance && (
           <section className="grid gap-6 xl:grid-cols-[1.05fr,0.95fr]">
             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
