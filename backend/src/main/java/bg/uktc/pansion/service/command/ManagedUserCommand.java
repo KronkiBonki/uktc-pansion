@@ -9,6 +9,7 @@ public record ManagedUserCommand(
         String email,
         String password,
         Role role,
-        Dormitory dormitory
+        Dormitory dormitory,
+        String room
 ) {
 }

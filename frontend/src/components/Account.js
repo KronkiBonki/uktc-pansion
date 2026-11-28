@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaCamera, FaEnvelope, FaCalendarAlt, FaShieldAlt, FaTools, FaTrashAlt, FaUserGraduate } from "react-icons/fa";
+import { FaCamera, FaDoorOpen, FaEnvelope, FaCalendarAlt, FaShieldAlt, FaTools, FaTrashAlt, FaUserGraduate } from "react-icons/fa";
 import { getCurrentUser, removeAvatar, setAvatar } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { fileToSquareAvatar } from "../utils/imageResize";
@@ -195,6 +195,13 @@ const Account = () => {
                   icon={<FaUserGraduate size={13} />}
                   label="Общежитие"
                   value={user.dormitory ? `Общежитие ${user.dormitory}` : "Няма избрано"}
+                />
+              )}
+              {user.role === "student" && (
+                <InfoRow
+                  icon={<FaDoorOpen size={13} />}
+                  label="Стая"
+                  value={user.room ? `Стая ${user.room}` : "Не е въведена (въвежда се от администратора)"}
                 />
               )}
             </div>

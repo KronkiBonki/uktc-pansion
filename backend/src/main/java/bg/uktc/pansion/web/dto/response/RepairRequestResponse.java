@@ -7,6 +7,7 @@ public record RepairRequestResponse(
         Long student_id,
         String student_name,
         String dormitory,
+        String student_room,
         String location,
         String category,
         String description,

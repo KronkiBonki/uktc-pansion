@@ -7,6 +7,7 @@ public record ManagedUserRequest(
         @NotBlank(message = "Имейлът е задължителен.") String email,
         @NotBlank(message = "Паролата е задължителна.") String password,
         String role,
-        String dormitory
+        String dormitory,
+        String room
 ) {
 }

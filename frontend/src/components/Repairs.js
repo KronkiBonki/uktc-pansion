@@ -62,7 +62,8 @@ const RequestCard = ({ request, staffView, children }) => (
       {staffView && (
         <>
           {request.student_name}
-          {request.dormitory ? ` · Общежитие ${request.dormitory}` : ""} ·{" "}
+          {request.dormitory ? ` · Общежитие ${request.dormitory}` : ""}
+          {request.student_room ? ` · Стая ${request.student_room}` : ""} ·{" "}
         </>
       )}
       Подадена {formatDateTimeBg(request.created_at, { month: "short" })}
@@ -77,8 +78,9 @@ const RequestCard = ({ request, staffView, children }) => (
   </div>
 );
 
-const StudentView = ({ requests, onCreated }) => {
-  const [form, setForm] = useState({ location: "", category: "", description: "", urgent: false });
+const StudentView = ({ requests, onCreated, room }) => {
+  const defaultLocation = room ? `Стая ${room}` : "";
+  const [form, setForm] = useState({ location: defaultLocation, category: "", description: "", urgent: false });
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState({ text: "", type: "" });
 
@@ -102,7 +104,7 @@ const StudentView = ({ requests, onCreated }) => {
         urgent: form.urgent,
       });
       setMessage({ text: result.message || "Заявката е изпратена.", type: "success" });
-      setForm({ location: "", category: "", description: "", urgent: false });
+      setForm({ location: defaultLocation, category: "", description: "", urgent: false });
       await onCreated();
     } catch (error) {
       setMessage({ text: errorText(error, "Грешка при изпращане."), type: "error" });
@@ -379,7 +381,7 @@ const Repairs = () => {
         ) : staffView ? (
           <StaffView requests={requests} onStatusChange={handleStatusChange} />
         ) : (
-          <StudentView requests={requests} onCreated={load} />
+          <StudentView requests={requests} onCreated={load} room={user?.room} />
         )}
       </div>
     </div>

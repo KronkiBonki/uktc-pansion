@@ -44,6 +44,10 @@ public class User {
     @Column(name = "dormitory")
     private Dormitory dormitory;
 
+    /** Room number inside the dorm (students only), e.g. "214". */
+    @Column(name = "room", length = 10)
+    private String room;
+
     /** Optional profile picture as a data URL (validated by {@code AvatarValidator}). */
     @Column(name = "avatar", columnDefinition = "MEDIUMTEXT")
     private String avatar;
@@ -69,6 +73,14 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
         this.dormitory = dormitory;
+    }
+
+    public String getRoom() {
+        return room;
+    }
+
+    public void setRoom(String room) {
+        this.room = room;
     }
 
     public String getAvatar() {

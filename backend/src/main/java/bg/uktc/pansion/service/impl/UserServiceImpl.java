@@ -93,7 +93,7 @@ public class UserServiceImpl implements UserService {
         assertEmailAvailable(email);
 
         boolean verified = !emailVerificationService.isRequired();
-        User user = persistUser(name, email, command.password(), role, dormitory, verified);
+        User user = persistUser(name, email, command.password(), role, dormitory, null, verified);
 
         String verificationUrl = verified ? null : emailVerificationService.issueVerificationUrl(user);
         events.publishEvent(new UserRegisteredEvent(
@@ -109,11 +109,12 @@ public class UserServiceImpl implements UserService {
         String email = trim(command.email());
         Role role = rolePolicy.normalizeManagedRole(command.role(), email);
         Dormitory dormitory = role.hasDormitory() ? command.dormitory() : null;
+        String room = role == Role.STUDENT ? validator.normalizeRoom(command.room()) : null;
 
         validateNewUser(name, email, command.password(), role, dormitory);
         assertEmailAvailable(email);
 
-        User user = persistUser(name, email, command.password(), role, dormitory, true);
+        User user = persistUser(name, email, command.password(), role, dormitory, room, true);
         events.publishEvent(new UserRegisteredEvent(
                 user.getEmail(), user.getFullName(), role, dormitory, false, null,
                 rolePolicy.systemAdminEmail()));
@@ -140,6 +141,7 @@ public class UserServiceImpl implements UserService {
 
         Role role = rolePolicy.normalizeManagedRole(command.role(), email);
         Dormitory dormitory = role.hasDormitory() ? command.dormitory() : null;
+        String room = role == Role.STUDENT ? validator.normalizeRoom(command.room()) : null;
         if (role.hasDormitory()) {
             validator.validateDormitory(dormitory);
         }
@@ -148,6 +150,7 @@ public class UserServiceImpl implements UserService {
         existing.setEmail(email);
         existing.setRole(role);
         existing.setDormitory(dormitory);
+        existing.setRoom(room);
         User saved = userRepository.save(existing);
 
         events.publishEvent(new UserProfileUpdatedEvent(saved.getEmail()));
@@ -197,9 +200,10 @@ public class UserServiceImpl implements UserService {
     }
 
     private User persistUser(String name, String email, String password, Role role,
-                             Dormitory dormitory, boolean verified) {
+                             Dormitory dormitory, String room, boolean verified) {
         String hash = passwordEncoder.encode(password);
         User user = new User(name, email, hash, role, dormitory);
+        user.setRoom(room);
         user.setEmailVerified(verified);
         User saved = userRepository.save(user);
         passwordPolicy.remember(saved, hash);

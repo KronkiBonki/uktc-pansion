@@ -55,6 +55,7 @@ const emptyManagedUser = {
   password: "",
   role: "student",
   dormitory: "1",
+  room: "",
 };
 
 const getRoleLabel = (role) => {
@@ -101,6 +102,7 @@ const normalizeManagedUserPayload = (form) => ({
     form.role === "admin" || form.role === "maintenance" || form.email.trim().toLowerCase() === SYSTEM_ADMIN_EMAIL
       ? null
       : form.dormitory,
+  room: form.role === "student" ? form.room.trim() || null : null,
 });
 
 const validateManagedUserForm = (form, { requirePassword }) => {
@@ -399,6 +401,7 @@ const AdminHome = () => {
       password: "",
       role: user.role || "student",
       dormitory: user.dormitory || "1",
+      room: user.room || "",
     });
   };
 
@@ -421,6 +424,7 @@ const AdminHome = () => {
         email: payload.email,
         role: payload.role,
         dormitory: payload.dormitory,
+        room: payload.room,
       });
       setUserState({ loading: false, message: result.message || "Промените са запазени.", type: "success" });
       setEditingUserId(null);
@@ -520,7 +524,8 @@ const AdminHome = () => {
     return roster.filter(
       (student) =>
         student.full_name?.toLowerCase().includes(needle) ||
-        student.email?.toLowerCase().includes(needle)
+        student.email?.toLowerCase().includes(needle) ||
+        student.room?.toLowerCase().includes(needle)
     );
   }, [roster, rosterSearch]);
 
@@ -528,13 +533,14 @@ const AdminHome = () => {
   const totalUnenrolled = allRecords.filter((record) => record.status === "unenrolled").length;
 
   const handleExportCsv = () => {
-    const header = ["Име", "Имейл", "Общежитие", "Статус", "Дата и час", "Локация"];
+    const header = ["Име", "Имейл", "Общежитие", "Стая", "Статус", "Дата и час", "Локация"];
     const csvCell = (value) => `"${String(value ?? "").replace(/"/g, '""')}"`;
     const rows = filteredRecords.map((record) =>
       [
         record.full_name,
         record.email,
         record.student_dormitory ? `Общежитие ${record.student_dormitory}` : "",
+        record.student_room ? `Стая ${record.student_room}` : "",
         getRecordLabel(record.status, record.approval_status),
         formatDateTimeBg(record.timestamp),
         record.location || "",
@@ -738,6 +744,7 @@ const AdminHome = () => {
                         <span className="text-base font-semibold text-slate-900">{request.full_name}</span>
                         <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-600">
                           Общежитие {request.student_dormitory || "-"}
+                          {request.student_room ? ` · Стая ${request.student_room}` : ""}
                         </span>
                       </div>
                       <div className="text-sm text-slate-600">{request.email}</div>
@@ -825,6 +832,7 @@ const AdminHome = () => {
                 <thead>
                   <tr className="text-left text-slate-500">
                     <th className="py-2 pr-4 font-medium">Име</th>
+                    <th className="py-2 pr-4 font-medium">Стая</th>
                     <th className="py-2 pr-4 font-medium">Имейл</th>
                     {isAdmin && <th className="py-2 pr-4 font-medium">Общежитие</th>}
                     <th className="py-2 pr-4 font-medium">Текущ статус</th>
@@ -835,6 +843,7 @@ const AdminHome = () => {
                   {filteredRoster.map((student) => (
                     <tr key={student.id} className="border-t border-slate-100 text-slate-700">
                       <td className="py-2 pr-4 font-medium text-slate-900">{student.full_name}</td>
+                      <td className="py-2 pr-4">{student.room || "-"}</td>
                       <td className="py-2 pr-4 text-slate-500">{student.email}</td>
                       {isAdmin && (
                         <td className="py-2 pr-4">{student.dormitory ? `Общежитие ${student.dormitory}` : "-"}</td>
@@ -925,7 +934,8 @@ const AdminHome = () => {
                       <div className="font-semibold text-slate-900">{record.full_name}</div>
                       <div className="text-sm text-slate-500">{record.email}</div>
                       <div className="text-xs text-slate-400 mt-1">
-                        Общежитие {record.student_dormitory || "-"} • {formatDateTimeBg(record.timestamp)}
+                        Общежитие {record.student_dormitory || "-"}
+                        {record.student_room ? ` · Стая ${record.student_room}` : ""} • {formatDateTimeBg(record.timestamp)}
                       </div>
                       {record.location && (
                         <div className="mt-2 flex items-start gap-2 text-sm text-slate-600">
@@ -1012,6 +1022,16 @@ const AdminHome = () => {
                   <option value="1">Общежитие 1</option>
                   <option value="2">Общежитие 2</option>
                 </select>
+                {newUserForm.role === "student" && (
+                  <input
+                    aria-label="Стая"
+                    placeholder="Стая (напр. 214)"
+                    maxLength={10}
+                    value={newUserForm.room}
+                    onChange={(event) => setNewUserForm((prev) => ({ ...prev, room: event.target.value }))}
+                    className="rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-[#791c1c] focus:outline-none focus:ring-2 focus:ring-[#791c1c]/20"
+                  />
+                )}
                 <button
                   type="submit"
                   disabled={userState.loading}
@@ -1059,6 +1079,16 @@ const AdminHome = () => {
                             <option value="1">Общежитие 1</option>
                             <option value="2">Общежитие 2</option>
                           </select>
+                          {editingUserForm.role === "student" && (
+                            <input
+                              aria-label="Стая"
+                              placeholder="Стая (напр. 214)"
+                              maxLength={10}
+                              value={editingUserForm.room}
+                              onChange={(event) => setEditingUserForm((prev) => ({ ...prev, room: event.target.value }))}
+                              className="rounded-xl border border-slate-200 px-4 py-3 text-sm focus:border-[#791c1c] focus:outline-none focus:ring-2 focus:ring-[#791c1c]/20"
+                            />
+                          )}
                           <div className="md:col-span-2 flex flex-col gap-2 sm:flex-row">
                             <button type="submit" className="rounded-xl bg-[#791c1c] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#641717]">
                               Запази
@@ -1085,7 +1115,8 @@ const AdminHome = () => {
                             </div>
                             <div className="text-sm text-slate-500">{managedUser.email}</div>
                             <div className="text-xs text-slate-400 mt-1">
-                              Общежитие {managedUser.dormitory || "-"} • {formatDateOnlyBg(managedUser.created_at)}
+                              Общежитие {managedUser.dormitory || "-"}
+                              {managedUser.room ? ` · Стая ${managedUser.room}` : ""} • {formatDateOnlyBg(managedUser.created_at)}
                             </div>
                             </div>
                           </div>

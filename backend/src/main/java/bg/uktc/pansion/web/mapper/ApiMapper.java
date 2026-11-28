@@ -46,7 +46,8 @@ public final class ApiMapper {
                 value(user.getDormitory()),
                 user.isEmailVerified(),
                 user.getCreatedAt(),
-                user.getAvatar());
+                user.getAvatar(),
+                user.getRoom());
     }
 
     public static HistoryEntryResponse toHistoryEntry(StudentStatus status) {
@@ -71,6 +72,7 @@ public final class ApiMapper {
                 student.getFullName(),
                 student.getEmail(),
                 value(student.getDormitory()),
+                student.getRoom(),
                 value(status.getStatus()),
                 status.getTimestamp(),
                 status.getLocation(),
@@ -86,6 +88,7 @@ public final class ApiMapper {
                 student.getFullName(),
                 student.getEmail(),
                 value(student.getDormitory()),
+                student.getRoom(),
                 status.getLocation(),
                 status.getSignature(),
                 status.getReviewSignature(),
@@ -148,6 +151,7 @@ public final class ApiMapper {
                 student.getId(),
                 student.getFullName(),
                 value(student.getDormitory()),
+                student.getRoom(),
                 request.getLocation(),
                 value(request.getCategory()),
                 request.getDescription(),
@@ -167,6 +171,7 @@ public final class ApiMapper {
                 student.getFullName(),
                 student.getEmail(),
                 value(student.getDormitory()),
+                student.getRoom(),
                 status == null ? null : value(status.getStatus()),
                 status == null ? null : value(status.getApprovalStatus()),
                 status == null ? null : status.getTimestamp());

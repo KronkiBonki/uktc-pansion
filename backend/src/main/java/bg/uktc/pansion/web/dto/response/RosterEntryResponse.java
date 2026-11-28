@@ -11,6 +11,7 @@ public record RosterEntryResponse(
         String full_name,
         String email,
         String dormitory,
+        String room,
         String current_status,
         String approval_status,
         Instant since

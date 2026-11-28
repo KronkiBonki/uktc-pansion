@@ -6,6 +6,7 @@ public record UpdateUserRequest(
         @NotBlank(message = "Името е задължително.") String name,
         @NotBlank(message = "Имейлът е задължителен.") String email,
         String role,
-        String dormitory
+        String dormitory,
+        String room
 ) {
 }

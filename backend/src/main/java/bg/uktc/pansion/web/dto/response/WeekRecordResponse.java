@@ -8,6 +8,7 @@ public record WeekRecordResponse(
         String full_name,
         String email,
         String student_dormitory,
+        String student_room,
         String status,
         Instant timestamp,
         String location,

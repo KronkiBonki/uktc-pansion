@@ -66,7 +66,8 @@ public class UserController {
     public UserSaveResponse createUser(@Valid @RequestBody ManagedUserRequest request) {
         var created = userService.createManagedUser(new ManagedUserCommand(
                 request.name(), request.email(), request.password(),
-                RequestParser.role(request.role()), RequestParser.dormitory(request.dormitory())));
+                RequestParser.role(request.role()), RequestParser.dormitory(request.dormitory()),
+                request.room()));
         return new UserSaveResponse("Потребителят е създаден успешно.", ApiMapper.toUserResponse(created));
     }
 
@@ -75,7 +76,8 @@ public class UserController {
     public UserSaveResponse updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
         var updated = userService.updateUser(new UpdateUserCommand(
                 id, request.name(), request.email(),
-                RequestParser.role(request.role()), RequestParser.dormitory(request.dormitory())));
+                RequestParser.role(request.role()), RequestParser.dormitory(request.dormitory()),
+                request.room()));
         return new UserSaveResponse("Потребителят е обновен успешно.", ApiMapper.toUserResponse(updated));
     }
 

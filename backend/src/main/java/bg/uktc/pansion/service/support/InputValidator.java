@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 public class InputValidator {
 
     private static final Pattern NAME_PATTERN = Pattern.compile("^[\\p{L}\\s\\-]+$");
+    private static final Pattern ROOM_PATTERN = Pattern.compile("^[0-9A-Za-zА-Яа-я\\-]{1,10}$");
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
 
     public void validateFullName(String name) {
@@ -38,6 +39,21 @@ public class InputValidator {
         if (email == null || !EMAIL_PATTERN.matcher(email.trim()).matches()) {
             throw new BadRequestException("Невалиден имейл адрес.");
         }
+    }
+
+    /**
+     * Normalizes an optional room number ("  214a " -> "214A"); blank means no room (null).
+     * Allowed: letters, digits and dashes, up to 10 characters.
+     */
+    public String normalizeRoom(String room) {
+        if (room == null || room.isBlank()) {
+            return null;
+        }
+        String value = room.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!ROOM_PATTERN.matcher(value).matches()) {
+            throw new BadRequestException("Стаята може да съдържа само цифри, букви и тире (до 10 символа).");
+        }
+        return value;
     }
 
     public void validateDormitory(Dormitory dormitory) {

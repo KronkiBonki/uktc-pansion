@@ -9,6 +9,7 @@ public record UpdateUserCommand(
         String name,
         String email,
         Role role,
-        Dormitory dormitory
+        Dormitory dormitory,
+        String room
 ) {
 }
