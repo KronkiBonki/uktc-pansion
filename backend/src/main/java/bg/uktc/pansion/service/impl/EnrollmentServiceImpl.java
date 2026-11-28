@@ -23,6 +23,7 @@ import bg.uktc.pansion.service.command.StatusChangeCommand;
 import bg.uktc.pansion.service.support.DateTimeService;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Limit;
+import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -196,7 +197,11 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 .atTime(23, 59, 59).atZone(zone).toInstant();
         String dormitory = staff.getRole() == Role.COUNSELOR && staff.getDormitory() != null
                 ? staff.getDormitory().getValue() : null;
-        return statusRepository.findLatestPerStudentInRange(start, end, dormitory);
+        List<StudentStatus> records = statusRepository.findLatestPerStudentInRange(start, end, dormitory);
+        // The native query leaves each student as a lazy proxy; load them while the transaction is
+        // still open, otherwise mapping the response fails with LazyInitializationException.
+        records.forEach(record -> Hibernate.initialize(record.getStudent()));
+        return records;
     }
 
     @Override

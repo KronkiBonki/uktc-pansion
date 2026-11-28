@@ -221,9 +221,12 @@ const AdminHome = () => {
     }
 
     refreshEverything()
-      .catch(() => {
-        localStorage.removeItem("token");
-        navigate("/login");
+      .catch((error) => {
+        // Only an invalid/expired session should log the user out; a single failing panel must not.
+        if (error?.status === 401) {
+          localStorage.removeItem("token");
+          navigate("/login");
+        }
       })
       .finally(() => setLoading(false));
   }, [navigate, refreshEverything, token]);
