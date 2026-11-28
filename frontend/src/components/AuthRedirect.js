@@ -20,6 +20,11 @@ const AuthRedirect = () => {
           return;
         }
 
+        if (currentUser?.role === "maintenance") {
+          navigate("/repairs");
+          return;
+        }
+
         if (currentUser?.role === "admin" || currentUser?.role === "counselor") {
           navigate("/admin");
           return;

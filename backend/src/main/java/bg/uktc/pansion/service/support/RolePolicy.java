@@ -42,8 +42,8 @@ public class RolePolicy {
         if (isSystemAdminEmail(email)) {
             return Role.ADMIN;
         }
-        if (requested == Role.COUNSELOR) {
-            return Role.COUNSELOR;
+        if (requested == Role.COUNSELOR || requested == Role.MAINTENANCE) {
+            return requested;
         }
         return Role.STUDENT;
     }

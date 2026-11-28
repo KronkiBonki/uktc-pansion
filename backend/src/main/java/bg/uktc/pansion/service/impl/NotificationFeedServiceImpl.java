@@ -46,7 +46,13 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
     public List<NotificationFeedItem> getFeed(Long userId) {
         User user = userService.getCurrentUser(userId);
         Instant now = dateTime.now();
-        return user.isStaff() ? staffFeed(user, now) : studentFeed(user);
+        if (user.isStaff()) {
+            return staffFeed(user, now);
+        }
+        if (user.getRole() == Role.MAINTENANCE) {
+            return newRepairs(null);
+        }
+        return studentFeed(user);
     }
 
     private List<NotificationFeedItem> staffFeed(User staff, Instant now) {
@@ -64,6 +70,13 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
                             + " (подадена " + waitedLabel(hours) + ")",
                     request.getTimestamp()));
         }
+        items.addAll(newRepairs(dormitory));
+        return items;
+    }
+
+    /** New (not yet taken) repair requests; {@code dormitory = null} means every dorm. */
+    private List<NotificationFeedItem> newRepairs(Dormitory dormitory) {
+        List<NotificationFeedItem> items = new ArrayList<>();
         for (RepairRequest repair : repairRepository.findForStaff(dormitory)) {
             if (repair.getStatus() != RepairStatus.NEW) {
                 continue;

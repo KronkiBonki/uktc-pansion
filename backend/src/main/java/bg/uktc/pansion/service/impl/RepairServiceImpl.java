@@ -20,6 +20,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -74,10 +75,11 @@ public class RepairServiceImpl implements RepairService {
         RepairRequest request = repairRepository.save(
                 new RepairRequest(student, location, command.category(), description, command.urgent()));
 
+        List<String> recipients = new ArrayList<>(userRepository.findStaffEmailsForDormitory(student.getDormitory()));
+        recipients.addAll(userRepository.findMaintenanceEmails());
         events.publishEvent(new RepairRequestedEvent(
                 student.getEmail(), student.getFullName(), student.getDormitory(), location,
-                command.category(), description, command.urgent(),
-                userRepository.findStaffEmailsForDormitory(student.getDormitory())));
+                command.category(), description, command.urgent(), recipients));
         return request;
     }
 
@@ -126,15 +128,15 @@ public class RepairServiceImpl implements RepairService {
         return saved;
     }
 
-    /** Counselors see only their own dorm; admins (and counselors without a dorm) see all. */
+    /** Counselors see only their own dorm; admins and maintenance workers see all. */
     private Dormitory dormitoryScope(User staff) {
         return staff.getRole() == Role.COUNSELOR ? staff.getDormitory() : null;
     }
 
     private User requireStaff(Long userId) {
         User user = userService.getCurrentUser(userId);
-        if (!user.isStaff()) {
-            throw new ForbiddenException("Само администратор или възпитател има достъп до това действие.");
+        if (user.getRole() == null || !user.getRole().canManageRepairs()) {
+            throw new ForbiddenException("Само администратор, възпитател или майстор има достъп до това действие.");
         }
         return user;
     }

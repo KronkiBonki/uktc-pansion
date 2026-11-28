@@ -38,4 +38,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
                    and (:dormitory is null or u.dormitory = :dormitory))
             """)
     List<String> findStaffEmailsForDormitory(@Param("dormitory") bg.uktc.pansion.domain.enums.Dormitory dormitory);
+
+    @Query("""
+            select u.email from User u
+            where u.role = bg.uktc.pansion.domain.enums.Role.MAINTENANCE
+            """)
+    List<String> findMaintenanceEmails();
 }

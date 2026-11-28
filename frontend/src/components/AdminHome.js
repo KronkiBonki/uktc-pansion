@@ -59,12 +59,14 @@ const emptyManagedUser = {
 const getRoleLabel = (role) => {
   if (role === "admin") return "Администратор";
   if (role === "counselor") return "Възпитател";
+  if (role === "maintenance") return "Майстор";
   return "Ученик";
 };
 
 const getRoleBadgeClass = (role) => {
   if (role === "admin") return "bg-slate-900 text-white";
   if (role === "counselor") return "bg-amber-100 text-amber-800";
+  if (role === "maintenance") return "bg-teal-100 text-teal-800";
   return "bg-blue-100 text-blue-700";
 };
 
@@ -94,7 +96,10 @@ const normalizeManagedUserPayload = (form) => ({
   email: form.email.trim().toLowerCase(),
   password: form.password,
   role: form.role,
-  dormitory: form.role === "admin" || form.email.trim().toLowerCase() === SYSTEM_ADMIN_EMAIL ? null : form.dormitory,
+  dormitory:
+    form.role === "admin" || form.role === "maintenance" || form.email.trim().toLowerCase() === SYSTEM_ADMIN_EMAIL
+      ? null
+      : form.dormitory,
 });
 
 const validateManagedUserForm = (form, { requirePassword }) => {
@@ -102,11 +107,11 @@ const validateManagedUserForm = (form, { requirePassword }) => {
   if (form.name.trim().split(/\s+/).filter(Boolean).length < 2) return "Въведете собствено и фамилно име.";
   if (!form.email.trim()) return "Имейлът е задължителен.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(form.email.trim())) return "Невалиден имейл адрес.";
-  if (!["student", "counselor", "admin"].includes(form.role)) return "Невалидна роля.";
+  if (!["student", "counselor", "maintenance", "admin"].includes(form.role)) return "Невалидна роля.";
 
   const effectiveRole =
     form.email.trim().toLowerCase() === SYSTEM_ADMIN_EMAIL ? "admin" : form.role;
-  if (effectiveRole !== "admin" && !["1", "2"].includes(form.dormitory)) {
+  if (!["admin", "maintenance"].includes(effectiveRole) && !["1", "2"].includes(form.dormitory)) {
     return "Изберете общежитие.";
   }
 
@@ -995,6 +1000,7 @@ const AdminHome = () => {
                 >
                   <option value="student">Ученик</option>
                   <option value="counselor">Възпитател</option>
+                  <option value="maintenance">Майстор</option>
                   <option value="admin">Администратор</option>
                 </select>
                 <select
@@ -1041,6 +1047,7 @@ const AdminHome = () => {
                           >
                             <option value="student">Ученик</option>
                             <option value="counselor">Възпитател</option>
+                            <option value="maintenance">Майстор</option>
                             <option value="admin">Администратор</option>
                           </select>
                           <select

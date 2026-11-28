@@ -83,7 +83,7 @@ public class UserServiceImpl implements UserService {
         String name = trim(command.name());
         String email = trim(command.email());
         Role role = rolePolicy.roleForSelfRegistration(email);
-        Dormitory dormitory = role == Role.ADMIN ? null : command.dormitory();
+        Dormitory dormitory = role.hasDormitory() ? command.dormitory() : null;
 
         validateNewUser(name, email, command.password(), role, dormitory);
         assertEmailAvailable(email);
@@ -104,7 +104,7 @@ public class UserServiceImpl implements UserService {
         String name = trim(command.name());
         String email = trim(command.email());
         Role role = rolePolicy.normalizeManagedRole(command.role(), email);
-        Dormitory dormitory = role == Role.ADMIN ? null : command.dormitory();
+        Dormitory dormitory = role.hasDormitory() ? command.dormitory() : null;
 
         validateNewUser(name, email, command.password(), role, dormitory);
         assertEmailAvailable(email);
@@ -135,8 +135,8 @@ public class UserServiceImpl implements UserService {
         }
 
         Role role = rolePolicy.normalizeManagedRole(command.role(), email);
-        Dormitory dormitory = role == Role.ADMIN ? null : command.dormitory();
-        if (role != Role.ADMIN) {
+        Dormitory dormitory = role.hasDormitory() ? command.dormitory() : null;
+        if (role.hasDormitory()) {
             validator.validateDormitory(dormitory);
         }
 
@@ -173,7 +173,7 @@ public class UserServiceImpl implements UserService {
         validator.validateFullName(name);
         validator.validateEmail(email);
         passwordPolicy.validateStrength(password);
-        if (role != Role.ADMIN) {
+        if (role.hasDormitory()) {
             validator.validateDormitory(dormitory);
         }
     }

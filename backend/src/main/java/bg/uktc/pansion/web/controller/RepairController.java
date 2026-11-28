@@ -51,16 +51,16 @@ public class RepairController {
         return repairService.listMine(principal.getId()).stream().map(ApiMapper::toRepairRequest).toList();
     }
 
-    /** Staff: requests for their dorm (admins: all), open and urgent first. */
+    /** Staff: requests for their dorm (admins and maintenance: all), open and urgent first. */
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'COUNSELOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COUNSELOR', 'MAINTENANCE')")
     public List<RepairRequestResponse> all(@AuthenticationPrincipal AppUserPrincipal principal) {
         return repairService.listForStaff(principal.getId()).stream().map(ApiMapper::toRepairRequest).toList();
     }
 
     /** Staff: move a request to in_progress, fixed or rejected (rejected needs a comment). */
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ADMIN', 'COUNSELOR')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'COUNSELOR', 'MAINTENANCE')")
     public RepairSaveResponse changeStatus(@AuthenticationPrincipal AppUserPrincipal principal,
                                            @PathVariable Long id,
                                            @Valid @RequestBody RepairStatusRequest request) {

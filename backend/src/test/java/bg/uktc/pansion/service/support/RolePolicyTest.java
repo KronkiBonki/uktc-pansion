@@ -35,4 +35,26 @@ class RolePolicyTest {
         assertThat(rolePolicy.expectedRole("admin@uktc.bg", Role.STUDENT)).isEqualTo(Role.ADMIN);
         assertThat(rolePolicy.expectedRole("kid@uktc.bg", Role.COUNSELOR)).isEqualTo(Role.COUNSELOR);
     }
+
+    @Test
+    void adminCanCreateMaintenanceWorkers() {
+        assertThat(rolePolicy.normalizeManagedRole(Role.MAINTENANCE, "maistor@uktc.bg")).isEqualTo(Role.MAINTENANCE);
+        assertThat(rolePolicy.expectedRole("maistor@uktc.bg", Role.MAINTENANCE)).isEqualTo(Role.MAINTENANCE);
+        assertThat(rolePolicy.roleForSelfRegistration("maistor@uktc.bg")).isEqualTo(Role.STUDENT);
+    }
+
+    @Test
+    void onlyStudentsAndCounselorsBelongToADorm() {
+        assertThat(Role.STUDENT.hasDormitory()).isTrue();
+        assertThat(Role.COUNSELOR.hasDormitory()).isTrue();
+        assertThat(Role.ADMIN.hasDormitory()).isFalse();
+        assertThat(Role.MAINTENANCE.hasDormitory()).isFalse();
+    }
+
+    @Test
+    void maintenanceManagesRepairsButIsNotStaff() {
+        assertThat(Role.MAINTENANCE.canManageRepairs()).isTrue();
+        assertThat(Role.MAINTENANCE.isStaff()).isFalse();
+        assertThat(Role.STUDENT.canManageRepairs()).isFalse();
+    }
 }

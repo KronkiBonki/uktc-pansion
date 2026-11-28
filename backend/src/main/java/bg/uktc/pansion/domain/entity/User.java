@@ -16,8 +16,9 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.Instant;
 
 /**
- * A system account. A user is exactly one of {@link Role#STUDENT}, {@link Role#COUNSELOR}
- * or {@link Role#ADMIN}. Students and counselors belong to a {@link Dormitory}; admins do not.
+ * A system account. A user is exactly one of {@link Role#STUDENT}, {@link Role#COUNSELOR},
+ * {@link Role#MAINTENANCE} or {@link Role#ADMIN}. Students and counselors belong to a
+ * {@link Dormitory}; admins and maintenance workers do not.
  */
 @Entity
 @Table(name = "users")

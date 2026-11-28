@@ -297,6 +297,7 @@ public class NotificationDispatcher {
             case ADMIN -> "администратор";
             case COUNSELOR -> "възпитател";
             case STUDENT -> "ученик";
+            case MAINTENANCE -> "майстор";
         };
     }
 

@@ -320,7 +320,7 @@ const Repairs = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const staffView = user?.role === "admin" || user?.role === "counselor";
+  const staffView = ["admin", "counselor", "maintenance"].includes(user?.role);
 
   const load = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -335,7 +335,7 @@ const Repairs = () => {
         return;
       }
       setUser(currentUser);
-      const isStaff = currentUser.role === "admin" || currentUser.role === "counselor";
+      const isStaff = ["admin", "counselor", "maintenance"].includes(currentUser.role);
       const data = isStaff ? await getRepairRequests(token) : await getMyRepairRequests(token);
       setRequests(Array.isArray(data) ? data : []);
       setError("");

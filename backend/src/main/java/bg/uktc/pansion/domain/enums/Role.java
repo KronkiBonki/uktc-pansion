@@ -6,7 +6,9 @@ import java.util.Arrays;
 public enum Role implements PersistableEnum {
     ADMIN("admin"),
     COUNSELOR("counselor"),
-    STUDENT("student");
+    STUDENT("student"),
+    /** Maintenance worker ("майстор"): sees and handles repair requests from every dorm, nothing else. */
+    MAINTENANCE("maintenance");
 
     private final String value;
 
@@ -21,6 +23,16 @@ public enum Role implements PersistableEnum {
 
     public boolean isStaff() {
         return this == ADMIN || this == COUNSELOR;
+    }
+
+    /** Who may view and update repair requests. */
+    public boolean canManageRepairs() {
+        return this == ADMIN || this == COUNSELOR || this == MAINTENANCE;
+    }
+
+    /** Students and counselors belong to one dorm; admins and maintenance workers cover both. */
+    public boolean hasDormitory() {
+        return this == STUDENT || this == COUNSELOR;
     }
 
     public static Role fromValue(String value) {
