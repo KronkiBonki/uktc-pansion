@@ -231,3 +231,14 @@ export const getRepairRequests = async (token) =>
 
 export const changeRepairStatus = async (token, id, status, comment) =>
   requestJson(`${API_BASE}/repairs/${id}/status`, jsonBody(token, "PUT", { status, comment }));
+
+// --- Profile picture -------------------------------------------------------
+
+export const setAvatar = async (token, image) =>
+  requestJson(`${API_BASE}/users/me/avatar`, jsonBody(token, "PUT", { image }));
+
+export const removeAvatar = async (token) =>
+  requestJson(`${API_BASE}/users/me/avatar`, {
+    method: "DELETE",
+    headers: authHeaders(token),
+  });

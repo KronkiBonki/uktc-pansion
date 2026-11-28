@@ -10,6 +10,7 @@ public record UserResponse(
         String role,
         String dormitory,
         boolean email_verified,
-        Instant created_at
+        Instant created_at,
+        String avatar
 ) {
 }

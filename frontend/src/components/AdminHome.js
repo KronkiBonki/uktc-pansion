@@ -40,6 +40,7 @@ import {
 } from "../api/auth";
 import CalendarPanel from "./CalendarPanel";
 import SignaturePad from "./SignaturePad";
+import Avatar from "./Avatar";
 import { formatDateOnlyBg, formatDateTimeBg, formatTimeBg } from "../utils/dateTime";
 import { validatePassword } from "../utils/passwordPolicy";
 
@@ -1073,7 +1074,9 @@ const AdminHome = () => {
                         </form>
                       ) : (
                         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                          <div>
+                          <div className="flex items-start gap-3 min-w-0">
+                            <Avatar user={managedUser} className="w-10 h-10 text-sm" />
+                            <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-semibold text-slate-900">{managedUser.full_name}</span>
                               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${getRoleBadgeClass(managedUser.role)}`}>
@@ -1083,6 +1086,7 @@ const AdminHome = () => {
                             <div className="text-sm text-slate-500">{managedUser.email}</div>
                             <div className="text-xs text-slate-400 mt-1">
                               Общежитие {managedUser.dormitory || "-"} • {formatDateOnlyBg(managedUser.created_at)}
+                            </div>
                             </div>
                           </div>
 

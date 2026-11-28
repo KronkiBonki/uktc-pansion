@@ -15,6 +15,7 @@ import bg.uktc.pansion.service.UserService;
 import bg.uktc.pansion.service.command.ManagedUserCommand;
 import bg.uktc.pansion.service.command.RegisterCommand;
 import bg.uktc.pansion.service.command.UpdateUserCommand;
+import bg.uktc.pansion.service.support.AvatarValidator;
 import bg.uktc.pansion.service.support.InputValidator;
 import bg.uktc.pansion.service.support.PasswordPolicy;
 import bg.uktc.pansion.service.support.RolePolicy;
@@ -35,6 +36,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final EmailVerificationService emailVerificationService;
     private final ApplicationEventPublisher events;
+    private final AvatarValidator avatarValidator;
 
     public UserServiceImpl(UserRepository userRepository,
                            RolePolicy rolePolicy,
@@ -42,7 +44,8 @@ public class UserServiceImpl implements UserService {
                            PasswordPolicy passwordPolicy,
                            PasswordEncoder passwordEncoder,
                            EmailVerificationService emailVerificationService,
-                           ApplicationEventPublisher events) {
+                           ApplicationEventPublisher events,
+                           AvatarValidator avatarValidator) {
         this.userRepository = userRepository;
         this.rolePolicy = rolePolicy;
         this.validator = validator;
@@ -50,6 +53,7 @@ public class UserServiceImpl implements UserService {
         this.passwordEncoder = passwordEncoder;
         this.emailVerificationService = emailVerificationService;
         this.events = events;
+        this.avatarValidator = avatarValidator;
     }
 
     @Override
@@ -164,6 +168,14 @@ public class UserServiceImpl implements UserService {
         String email = existing.getEmail();
         userRepository.delete(existing);
         events.publishEvent(new UserDeletedEvent(email));
+    }
+
+    @Override
+    @Transactional
+    public User updateAvatar(Long userId, String dataUrl) {
+        User user = getById(userId);
+        user.setAvatar(dataUrl == null ? null : avatarValidator.validate(dataUrl));
+        return userRepository.save(user);
     }
 
     private void validateNewUser(String name, String email, String password, Role role, Dormitory dormitory) {

@@ -44,6 +44,10 @@ public class User {
     @Column(name = "dormitory")
     private Dormitory dormitory;
 
+    /** Optional profile picture as a data URL (validated by {@code AvatarValidator}). */
+    @Column(name = "avatar", columnDefinition = "MEDIUMTEXT")
+    private String avatar;
+
     @Column(name = "email_verified", nullable = false)
     private boolean emailVerified = false;
 
@@ -65,6 +69,14 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
         this.dormitory = dormitory;
+    }
+
+    public String getAvatar() {
+        return avatar;
+    }
+
+    public void setAvatar(String avatar) {
+        this.avatar = avatar;
     }
 
     public boolean isAdmin() {

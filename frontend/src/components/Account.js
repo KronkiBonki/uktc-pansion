@@ -1,10 +1,29 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaEnvelope, FaCalendarAlt, FaShieldAlt, FaUserGraduate } from "react-icons/fa";
-import { getCurrentUser } from "../api/auth";
+import { FaCamera, FaEnvelope, FaCalendarAlt, FaShieldAlt, FaTools, FaTrashAlt, FaUserGraduate } from "react-icons/fa";
+import { getCurrentUser, removeAvatar, setAvatar } from "../api/auth";
+import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
+import { fileToSquareAvatar } from "../utils/imageResize";
+
+const ROLE_LABELS = {
+  admin: "Администратор",
+  counselor: "Възпитател",
+  maintenance: "Майстор",
+  student: "Ученик",
+};
+
+const ROLE_BADGES = {
+  admin: "bg-red-100 text-[#791c1c]",
+  counselor: "bg-amber-100 text-amber-700",
+  maintenance: "bg-teal-100 text-teal-800",
+  student: "bg-blue-100 text-blue-700",
+};
 
 const Account = () => {
   const [user, setUser] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState({ text: "", type: "" });
+  const fileInput = useRef(null);
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
@@ -30,6 +49,42 @@ const Account = () => {
       });
   }, [navigate, token]);
 
+  const applyUser = (nextUser, text) => {
+    setUser(nextUser);
+    setMessage({ text, type: "success" });
+    window.dispatchEvent(new Event(USER_UPDATED_EVENT));
+  };
+
+  const handleFile = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    setMessage({ text: "", type: "" });
+    try {
+      const image = await fileToSquareAvatar(file);
+      const result = await setAvatar(token, image);
+      applyUser(result.user, "Снимката е запазена.");
+    } catch (error) {
+      setMessage({ text: error?.data?.message || error?.message || "Грешка при качване.", type: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemove = async () => {
+    setBusy(true);
+    setMessage({ text: "", type: "" });
+    try {
+      const result = await removeAvatar(token);
+      applyUser(result.user, "Снимката е премахната.");
+    } catch (error) {
+      setMessage({ text: error?.data?.message || error?.message || "Грешка при премахване.", type: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (!user) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
@@ -38,10 +93,16 @@ const Account = () => {
     );
   }
 
-  const initial = user.full_name?.charAt(0)?.toUpperCase() || "?";
-  const isAdmin = user.role === "admin";
-  const isCounselor = user.role === "counselor";
-  const roleLabel = isAdmin ? "Администратор" : isCounselor ? "Възпитател" : "Студент";
+  const roleLabel = ROLE_LABELS[user.role] || ROLE_LABELS.student;
+  const hasDormitory = user.role === "student" || user.role === "counselor";
+  const roleIcon =
+    user.role === "admin" ? (
+      <FaShieldAlt size={13} />
+    ) : user.role === "maintenance" ? (
+      <FaTools size={13} />
+    ) : (
+      <FaUserGraduate size={13} />
+    );
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -55,29 +116,71 @@ const Account = () => {
           </div>
 
           <div className="px-6 pb-6">
-            <div className="-mt-10 mb-4 flex items-end justify-between">
-              <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-[#791c1c] font-black text-3xl select-none">
-                {initial}
+            {/* relative + z-10 keeps the picture above the red banner it overlaps. */}
+            <div className="relative z-10 -mt-12 mb-4 flex items-end justify-between">
+              <div className="relative">
+                <div className="rounded-2xl border-4 border-white bg-white shadow-lg">
+                  <Avatar user={user} className="w-24 h-24 text-3xl" rounded="rounded-xl" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  disabled={busy}
+                  aria-label="Смени снимката"
+                  className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-[#791c1c] text-white border-2 border-white shadow flex items-center justify-center hover:bg-[#5f1616] disabled:opacity-60"
+                >
+                  <FaCamera size={14} />
+                </button>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleFile}
+                  className="hidden"
+                />
               </div>
-              <span
-                className={`mb-1 px-3 py-1 rounded-full text-xs font-semibold ${
-                  isAdmin ? "bg-red-100 text-[#791c1c]" : isCounselor ? "bg-amber-100 text-amber-700" : "bg-blue-100 text-blue-700"
-                }`}
-              >
+              <span className={`mb-1 px-3 py-1 rounded-full text-xs font-semibold ${ROLE_BADGES[user.role] || ROLE_BADGES.student}`}>
                 {roleLabel}
               </span>
             </div>
 
-            <h2 className="text-xl font-bold text-gray-900 mb-0.5">{user.full_name}</h2>
-            <p className="text-gray-400 text-sm mb-6">{user.email}</p>
+            <h2 className="text-xl font-bold text-gray-900 mb-0.5 break-words">{user.full_name}</h2>
+            <p className="text-gray-400 text-sm mb-3 break-all">{user.email}</p>
+
+            <div className="mb-5 flex flex-wrap items-center gap-3 text-sm">
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                disabled={busy}
+                className="font-semibold text-[#791c1c] hover:underline disabled:opacity-60"
+              >
+                {busy ? "Обработване..." : user.avatar ? "Смени снимката" : "Качи снимка"}
+              </button>
+              {user.avatar && (
+                <button
+                  type="button"
+                  onClick={handleRemove}
+                  disabled={busy}
+                  className="inline-flex items-center gap-1 text-slate-500 hover:text-red-600 disabled:opacity-60"
+                >
+                  <FaTrashAlt size={11} /> Премахни
+                </button>
+              )}
+            </div>
+
+            {message.text && (
+              <div
+                className={`mb-4 rounded-lg px-3 py-2 text-sm ${
+                  message.type === "error" ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"
+                }`}
+              >
+                {message.text}
+              </div>
+            )}
 
             <div className="space-y-1 border-t border-slate-100 pt-5">
               <InfoRow icon={<FaEnvelope size={13} />} label="Имейл адрес" value={user.email} />
-              <InfoRow
-                icon={isAdmin ? <FaShieldAlt size={13} /> : <FaUserGraduate size={13} />}
-                label="Роля в системата"
-                value={roleLabel}
-              />
+              <InfoRow icon={roleIcon} label="Роля в системата" value={roleLabel} />
               <InfoRow
                 icon={<FaCalendarAlt size={13} />}
                 label="Дата на регистрация"
@@ -87,7 +190,7 @@ const Account = () => {
                   year: "numeric",
                 })}
               />
-              {!isAdmin && (
+              {hasDormitory && (
                 <InfoRow
                   icon={<FaUserGraduate size={13} />}
                   label="Общежитие"

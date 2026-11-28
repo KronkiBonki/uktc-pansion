@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaSignOutAlt, FaTools, FaUserCircle } from "react-icons/fa";
-import { getNotificationFeed } from "../api/auth";
+import { FaBell, FaSignOutAlt, FaTools } from "react-icons/fa";
+import { getCurrentUser, getNotificationFeed } from "../api/auth";
+import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
 
 const SEEN_STORAGE_KEY = "notif_seen_ids";
@@ -28,6 +29,7 @@ const Navbar = () => {
   const token = localStorage.getItem("token");
 
   const [feed, setFeed] = useState([]);
+  const [currentUser, setCurrentUser] = useState(null);
   const [seenIds, setSeenIds] = useState(readSeenIds);
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -56,6 +58,27 @@ const Navbar = () => {
   useEffect(() => {
     loadFeed();
   }, [loadFeed, location.pathname]);
+
+  // The logged-in user, for the profile picture in the menu. Reloaded when the account page changes it.
+  useEffect(() => {
+    if (!token) {
+      setCurrentUser(null);
+      return undefined;
+    }
+    let cancelled = false;
+    const loadUser = () =>
+      getCurrentUser(token)
+        .then((user) => {
+          if (!cancelled) setCurrentUser(user);
+        })
+        .catch(() => {});
+    loadUser();
+    window.addEventListener(USER_UPDATED_EVENT, loadUser);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(USER_UPDATED_EVENT, loadUser);
+    };
+  }, [token]);
 
   // Close the dropdown when clicking outside it.
   useEffect(() => {
@@ -133,7 +156,7 @@ const Navbar = () => {
                     : "text-red-100 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <FaUserCircle size={14} />
+                <Avatar user={currentUser} className="w-6 h-6 text-[10px]" />
                 Акаунт
               </Link>
 

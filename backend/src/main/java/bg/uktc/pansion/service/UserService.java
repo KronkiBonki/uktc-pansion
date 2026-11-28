@@ -24,4 +24,7 @@ public interface UserService {
     User updateUser(UpdateUserCommand command);
 
     void deleteUser(Long targetUserId, Long actingUserId);
+
+    /** Sets the current user's profile picture ({@code dataUrl = null} removes it). */
+    User updateAvatar(Long userId, String dataUrl);
 }

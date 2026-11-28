@@ -4,6 +4,7 @@ import bg.uktc.pansion.security.AppUserPrincipal;
 import bg.uktc.pansion.service.UserService;
 import bg.uktc.pansion.service.command.ManagedUserCommand;
 import bg.uktc.pansion.service.command.UpdateUserCommand;
+import bg.uktc.pansion.web.dto.request.AvatarRequest;
 import bg.uktc.pansion.web.dto.request.ManagedUserRequest;
 import bg.uktc.pansion.web.dto.request.UpdateUserRequest;
 import bg.uktc.pansion.web.dto.response.MessageResponse;
@@ -39,6 +40,19 @@ public class UserController {
     @GetMapping("/me")
     public UserInfoResponse currentUser(@AuthenticationPrincipal AppUserPrincipal principal) {
         return new UserInfoResponse(ApiMapper.toUserResponse(userService.getCurrentUser(principal.getId())));
+    }
+
+    /** Any logged-in user: set their own profile picture. */
+    @PutMapping("/me/avatar")
+    public UserInfoResponse setAvatar(@AuthenticationPrincipal AppUserPrincipal principal,
+                                      @Valid @RequestBody AvatarRequest request) {
+        return new UserInfoResponse(ApiMapper.toUserResponse(userService.updateAvatar(principal.getId(), request.image())));
+    }
+
+    /** Any logged-in user: remove their own profile picture. */
+    @DeleteMapping("/me/avatar")
+    public UserInfoResponse removeAvatar(@AuthenticationPrincipal AppUserPrincipal principal) {
+        return new UserInfoResponse(ApiMapper.toUserResponse(userService.updateAvatar(principal.getId(), null)));
     }
 
     @GetMapping

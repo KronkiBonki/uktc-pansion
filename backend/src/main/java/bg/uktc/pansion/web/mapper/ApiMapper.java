@@ -45,7 +45,8 @@ public final class ApiMapper {
                 value(user.getRole()),
                 value(user.getDormitory()),
                 user.isEmailVerified(),
-                user.getCreatedAt());
+                user.getCreatedAt(),
+                user.getAvatar());
     }
 
     public static HistoryEntryResponse toHistoryEntry(StudentStatus status) {
