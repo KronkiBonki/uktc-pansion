@@ -5,6 +5,7 @@ import bg.uktc.pansion.domain.entity.CalendarEvent;
 import bg.uktc.pansion.domain.entity.EmailNotification;
 import bg.uktc.pansion.domain.entity.KitchenRequest;
 import bg.uktc.pansion.domain.entity.RepairRequest;
+import bg.uktc.pansion.domain.entity.SosAlert;
 import bg.uktc.pansion.domain.entity.StudentStatus;
 import bg.uktc.pansion.domain.entity.User;
 import bg.uktc.pansion.domain.enums.Dormitory;
@@ -29,6 +30,7 @@ import bg.uktc.pansion.web.dto.response.OccupancySummaryResponse;
 import bg.uktc.pansion.web.dto.response.PendingRequestResponse;
 import bg.uktc.pansion.web.dto.response.RepairRequestResponse;
 import bg.uktc.pansion.web.dto.response.RosterEntryResponse;
+import bg.uktc.pansion.web.dto.response.SosAlertResponse;
 import bg.uktc.pansion.web.dto.response.UserResponse;
 import bg.uktc.pansion.web.dto.response.WeekRecordResponse;
 
@@ -238,6 +240,28 @@ public final class ApiMapper {
                 request.getReviewedAt(),
                 request.getFinishedAt(),
                 request.getCreatedAt());
+    }
+
+    public static SosAlertResponse toSosAlert(SosAlert alert) {
+        User student = alert.getStudent();
+        User acknowledgedBy = alert.getAcknowledgedBy();
+        User resolvedBy = alert.getResolvedBy();
+        return new SosAlertResponse(
+                alert.getId(),
+                student.getId(),
+                student.getFullName(),
+                student.getRoom(),
+                value(student.getDormitory()),
+                student.getAvatar(),
+                value(alert.getCategory()),
+                alert.getMessage(),
+                value(alert.getStatus()),
+                acknowledgedBy == null ? null : acknowledgedBy.getFullName(),
+                alert.getAcknowledgedAt(),
+                resolvedBy == null ? null : resolvedBy.getFullName(),
+                alert.getResolvedAt(),
+                alert.getResolutionNote(),
+                alert.getCreatedAt());
     }
 
     public static RosterEntryResponse toRosterEntry(RosterEntry entry) {

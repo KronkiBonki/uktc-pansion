@@ -3,6 +3,7 @@ package bg.uktc.pansion.notification;
 import bg.uktc.pansion.domain.enums.Dormitory;
 import bg.uktc.pansion.domain.enums.RepairCategory;
 import bg.uktc.pansion.domain.enums.RepairStatus;
+import bg.uktc.pansion.domain.enums.SosCategory;
 import bg.uktc.pansion.domain.enums.Role;
 import bg.uktc.pansion.notification.event.AnnouncementPublishedEvent;
 import bg.uktc.pansion.notification.event.CalendarEventChangedEvent;
@@ -12,6 +13,7 @@ import bg.uktc.pansion.notification.event.PasswordResetCompletedEvent;
 import bg.uktc.pansion.notification.event.PasswordResetRequestedEvent;
 import bg.uktc.pansion.notification.event.RepairRequestedEvent;
 import bg.uktc.pansion.notification.event.RepairStatusChangedEvent;
+import bg.uktc.pansion.notification.event.SosRaisedEvent;
 import bg.uktc.pansion.notification.event.UnenrollmentRequestedEvent;
 import bg.uktc.pansion.notification.event.UnenrollmentReviewedEvent;
 import bg.uktc.pansion.notification.event.UserDeletedEvent;
@@ -278,6 +280,36 @@ public class NotificationDispatcher {
                 (event.important() ? "ВАЖНО: " : "Ново съобщение: ") + event.title(),
                 event.body() + "\n\n— " + event.authorName() + "\n\nТова е автоматично известие от UKTC Pansion.",
                 event.important() ? "announcement_important" : "announcement");
+    }
+
+    @Async("notificationExecutor")
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    public void onSosRaised(SosRaisedEvent event) {
+        String room = event.studentRoom() == null ? "" : ", стая " + event.studentRoom();
+        StringBuilder body = new StringBuilder()
+                .append("Ученик натисна SOS и има нужда от помощ.\n\n")
+                .append("Ученик: ").append(event.studentName()).append(room).append('\n')
+                .append("Общежитие: ").append(dormitoryLabel(event.dormitory())).append('\n')
+                .append("Какво: ").append(sosCategoryLabel(event.category())).append('\n');
+        if (event.message() != null) {
+            body.append("Съобщение: ").append(event.message()).append('\n');
+        }
+        body.append("Час: ").append(dateTime.formatBgNow())
+                .append("\n\nОтворете UKTC Pansion и натиснете „Идвам“, за да види ученикът, че идвате.");
+        notifications.sendMany(event.staffEmails(),
+                "SOS: " + event.studentName() + room + " — " + sosCategoryLabel(event.category()),
+                body.toString(),
+                "sos_alert");
+    }
+
+    private String sosCategoryLabel(SosCategory category) {
+        return switch (category) {
+            case SICK -> "Болен/а съм";
+            case INJURY -> "Нараняване";
+            case ROOM -> "Проблем в стаята";
+            case SAFETY -> "Чувствам се застрашен/а";
+            case OTHER -> "Друго";
+        };
     }
 
     private String repairStatusLabel(RepairStatus status) {

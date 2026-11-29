@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaBlender, FaBullhorn, FaClipboardCheck, FaSignOutAlt, FaTools } from "react-icons/fa";
+import { FaBell, FaBlender, FaBullhorn, FaClipboardCheck, FaLifeRing, FaSignOutAlt, FaTools } from "react-icons/fa";
 import { getCurrentUser, getNotificationFeed } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
+import SosBanner from "./SosBanner";
 
 const SEEN_STORAGE_KEY = "notif_seen_ids";
 
@@ -127,6 +128,18 @@ const Navbar = () => {
 
           {token ? (
             <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+              {currentUser?.role === "student" && (
+                <Link
+                  to="/sos"
+                  aria-label="SOS — нужда от помощ"
+                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-bold transition-colors flex items-center justify-center gap-2 ring-2 ring-white/70 ${
+                    isActive("/sos") ? "bg-white text-red-700" : "bg-red-600 text-white hover:bg-red-500"
+                  }`}
+                >
+                  <FaLifeRing size={13} />
+                  SOS
+                </Link>
+              )}
               <Link
                 to="/"
                 className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors ${
@@ -272,6 +285,7 @@ const Navbar = () => {
           )}
         </div>
       </div>
+      {token && ["admin", "counselor"].includes(currentUser?.role) && <SosBanner token={token} />}
     </nav>
   );
 };

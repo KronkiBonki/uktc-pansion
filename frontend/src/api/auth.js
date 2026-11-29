@@ -290,3 +290,30 @@ export const kitchenRequestAction = async (token, id, action) =>
 
 export const releaseKitchenDevice = async (token, id, device) =>
   requestJson(`${API_BASE}/kitchen/requests/${id}/devices/${device}/release`, jsonBody(token, "POST", {}));
+
+// --- SOS -------------------------------------------------------------------
+
+// category: "sick" | "injury" | "room" | "safety" | "other"
+export const raiseSos = async (token, category, message) =>
+  requestJson(`${API_BASE}/sos`, jsonBody(token, "POST", { category, message }));
+
+export const getMySos = async (token) =>
+  requestJson(`${API_BASE}/sos/mine`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const getActiveSos = async (token) =>
+  requestJson(`${API_BASE}/sos/active`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const getRecentSos = async (token) =>
+  requestJson(`${API_BASE}/sos/recent`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const acknowledgeSos = async (token, id) =>
+  requestJson(`${API_BASE}/sos/${id}/acknowledge`, jsonBody(token, "POST", {}));
+
+export const resolveSos = async (token, id, note) =>
+  requestJson(`${API_BASE}/sos/${id}/resolve`, jsonBody(token, "POST", { note }));

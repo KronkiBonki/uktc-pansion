@@ -3,6 +3,7 @@ package bg.uktc.pansion.service.impl;
 import bg.uktc.pansion.domain.entity.Announcement;
 import bg.uktc.pansion.domain.entity.KitchenRequest;
 import bg.uktc.pansion.domain.entity.RepairRequest;
+import bg.uktc.pansion.domain.entity.SosAlert;
 import bg.uktc.pansion.domain.entity.StudentStatus;
 import bg.uktc.pansion.domain.entity.User;
 import bg.uktc.pansion.domain.enums.ApprovalStatus;
@@ -11,10 +12,12 @@ import bg.uktc.pansion.domain.enums.EnrollmentStatus;
 import bg.uktc.pansion.domain.enums.KitchenDevice;
 import bg.uktc.pansion.domain.enums.KitchenRequestStatus;
 import bg.uktc.pansion.domain.enums.RepairStatus;
+import bg.uktc.pansion.domain.enums.SosStatus;
 import bg.uktc.pansion.domain.enums.Role;
 import bg.uktc.pansion.repository.AnnouncementRepository;
 import bg.uktc.pansion.repository.KitchenRequestRepository;
 import bg.uktc.pansion.repository.RepairRequestRepository;
+import bg.uktc.pansion.repository.SosAlertRepository;
 import bg.uktc.pansion.repository.StudentStatusRepository;
 import bg.uktc.pansion.service.NotificationFeedItem;
 import bg.uktc.pansion.service.NotificationFeedService;
@@ -40,6 +43,7 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
     private final AnnouncementRepository announcementRepository;
     private final KitchenRequestRepository kitchenRepository;
     private final KitchenRules kitchenRules;
+    private final SosAlertRepository sosRepository;
     private final Clock clock;
     private final UserService userService;
     private final DateTimeService dateTime;
@@ -49,6 +53,7 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
                                        AnnouncementRepository announcementRepository,
                                        KitchenRequestRepository kitchenRepository,
                                        KitchenRules kitchenRules,
+                                       SosAlertRepository sosRepository,
                                        Clock clock,
                                        UserService userService,
                                        DateTimeService dateTime) {
@@ -57,6 +62,7 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
         this.announcementRepository = announcementRepository;
         this.kitchenRepository = kitchenRepository;
         this.kitchenRules = kitchenRules;
+        this.sosRepository = sosRepository;
         this.clock = clock;
         this.userService = userService;
         this.dateTime = dateTime;
@@ -67,7 +73,7 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
     public List<NotificationFeedItem> getFeed(Long userId) {
         User user = userService.getCurrentUser(userId);
         Instant now = dateTime.now();
-        List<NotificationFeedItem> items = new ArrayList<>();
+        List<NotificationFeedItem> items = new ArrayList<>(sosItems(user, now));
         if (user.isStaff()) {
             items.addAll(staffFeed(user, now));
         } else if (user.getRole() == Role.MAINTENANCE) {
@@ -110,6 +116,27 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
                         approved ? "Можете да отидете. Натиснете „Приключих“, когато свършите." : "Опитайте по-късно.",
                         request.getReviewedAt() == null ? request.getCreatedAt() : request.getReviewedAt()));
             }
+        }
+        return items;
+    }
+
+    /** Staff: SOS alerts still open in their duty dorm (admins: all), always first. */
+    private List<NotificationFeedItem> sosItems(User user, Instant now) {
+        if (!user.isStaff()) {
+            return List.of();
+        }
+        Dormitory scope = user.getRole() == Role.COUNSELOR ? user.getDormitory() : null;
+        List<NotificationFeedItem> items = new ArrayList<>();
+        for (SosAlert alert : sosRepository.findForStaff(
+                List.of(SosStatus.OPEN, SosStatus.ACKNOWLEDGED), now.minus(Duration.ofHours(24)), scope)) {
+            String room = alert.getStudent().getRoom() == null ? "" : ", стая " + alert.getStudent().getRoom();
+            items.add(new NotificationFeedItem(
+                    "sos-" + alert.getId() + "-" + alert.getStatus().getValue(),
+                    "sos",
+                    "warning",
+                    alert.getStatus() == SosStatus.OPEN ? "SOS: " + alert.getStudent().getFullName() : "SOS (поето)",
+                    alert.getStudent().getFullName() + room,
+                    alert.getCreatedAt()));
         }
         return items;
     }

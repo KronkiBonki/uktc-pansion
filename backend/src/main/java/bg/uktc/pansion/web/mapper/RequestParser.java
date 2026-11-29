@@ -6,6 +6,7 @@ import bg.uktc.pansion.domain.enums.KitchenDevice;
 import bg.uktc.pansion.domain.enums.RepairCategory;
 import bg.uktc.pansion.domain.enums.RepairStatus;
 import bg.uktc.pansion.domain.enums.Role;
+import bg.uktc.pansion.domain.enums.SosCategory;
 import bg.uktc.pansion.exception.BadRequestException;
 
 import java.time.LocalDate;
@@ -82,6 +83,14 @@ public final class RequestParser {
             return KitchenDevice.fromValue(value);
         } catch (IllegalArgumentException exception) {
             throw new BadRequestException("Невалиден уред.");
+        }
+    }
+
+    public static SosCategory sosCategory(String value) {
+        try {
+            return SosCategory.fromValue(value);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException("Изберете какво се е случило.");
         }
     }
 
