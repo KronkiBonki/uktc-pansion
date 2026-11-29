@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaBlender, FaBroom, FaGavel, FaBullhorn, FaClipboardCheck, FaLifeRing, FaSignOutAlt, FaTools } from "react-icons/fa";
+import { FaBell, FaBlender, FaBroom, FaGavel, FaMapMarkedAlt, FaBullhorn, FaClipboardCheck, FaLifeRing, FaSignOutAlt, FaTools } from "react-icons/fa";
 import { getCurrentUser, getNotificationFeed } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
 import SosBanner from "./SosBanner";
 import RulesReminder from "./RulesReminder";
+import EvacuationBanner from "./EvacuationBanner";
 
 const SEEN_STORAGE_KEY = "notif_seen_ids";
 
@@ -164,6 +165,19 @@ const Navbar = () => {
                   Присъствие
                 </Link>
               )}
+              {["admin", "counselor"].includes(currentUser?.role) && (
+                <Link
+                  to="/map"
+                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                    isActive("/map")
+                      ? "bg-white/20 text-white"
+                      : "text-red-100 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <FaMapMarkedAlt size={13} />
+                  Карта
+                </Link>
+              )}
               {["admin", "counselor", "student"].includes(currentUser?.role) && (
                 <Link
                   to="/kitchen"
@@ -312,6 +326,7 @@ const Navbar = () => {
           )}
         </div>
       </div>
+      {token && currentUser && <EvacuationBanner token={token} role={currentUser.role} />}
       {token && ["admin", "counselor"].includes(currentUser?.role) && <SosBanner token={token} />}
       {token && currentUser?.role === "student" && <RulesReminder token={token} />}
     </nav>

@@ -382,3 +382,24 @@ export const updateRules = async (token, body) => requestJson(`${API_BASE}/rules
 
 export const acknowledgeRules = async (token) =>
   requestJson(`${API_BASE}/rules/acknowledge`, jsonBody(token, "POST", {}));
+
+// --- Dorm map & evacuations ------------------------------------------------
+
+export const getDormMap = async (token, dormitory) =>
+  getJson(token, `/map${dormitory ? `?dormitory=${encodeURIComponent(dormitory)}` : ""}`);
+
+export const getActiveEvacuations = async (token) => getJson(token, "/evacuations/active");
+
+export const getRecentEvacuations = async (token) => getJson(token, "/evacuations/recent");
+
+export const startEvacuation = async (token, dormitory, drill) =>
+  requestJson(`${API_BASE}/evacuations`, jsonBody(token, "POST", { dormitory, drill }));
+
+export const setEvacuationOut = async (token, evacuationId, studentId, out) =>
+  requestJson(`${API_BASE}/evacuations/${evacuationId}/students/${studentId}`, jsonBody(token, "PUT", { out }));
+
+export const markMyselfOut = async (token) =>
+  requestJson(`${API_BASE}/evacuations/active/me`, jsonBody(token, "POST", {}));
+
+export const endEvacuation = async (token, evacuationId) =>
+  requestJson(`${API_BASE}/evacuations/${evacuationId}/end`, jsonBody(token, "POST", {}));
