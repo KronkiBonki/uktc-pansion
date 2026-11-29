@@ -1,6 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaBlender, FaBroom, FaGavel, FaMapMarkedAlt, FaUserFriends, FaBullhorn, FaClipboardCheck, FaLifeRing, FaSignOutAlt, FaTools } from "react-icons/fa";
+import {
+  FaBell,
+  FaBlender,
+  FaBook,
+  FaBroom,
+  FaBullhorn,
+  FaChevronDown,
+  FaClipboardCheck,
+  FaGavel,
+  FaHome,
+  FaLifeRing,
+  FaMapMarkedAlt,
+  FaSignOutAlt,
+  FaTools,
+  FaUserFriends,
+} from "react-icons/fa";
 import { getCurrentUser, getNotificationFeed } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
@@ -26,6 +41,50 @@ const severityDot = (severity) => {
   return "bg-blue-500";
 };
 
+// The top menu: the most used pages stay visible, the rest go under "Още".
+const HOME = { to: "/", label: "Начало", icon: FaHome, match: ["/", "/home", "/admin"] };
+const MENUS = {
+  admin: {
+    main: [
+      HOME,
+      { to: "/attendance", label: "Присъствие", icon: FaClipboardCheck },
+      { to: "/map", label: "Карта", icon: FaMapMarkedAlt },
+      { to: "/kitchen", label: "Кухня", icon: FaBlender },
+      { to: "/discipline", label: "Дисциплина", icon: FaGavel },
+    ],
+    more: [
+      { to: "/inspections", label: "Проверка на стаите", icon: FaBroom },
+      { to: "/visitors", label: "Гости", icon: FaUserFriends },
+      { to: "/announcements", label: "Съобщения", icon: FaBullhorn },
+      { to: "/repairs", label: "Ремонти", icon: FaTools },
+      { to: "/sos", label: "SOS сигнали", icon: FaLifeRing },
+      { to: "/rules", label: "Правила", icon: FaBook },
+    ],
+  },
+  student: {
+    main: [
+      HOME,
+      { to: "/kitchen", label: "Кухня", icon: FaBlender },
+      { to: "/visitors", label: "Гости", icon: FaUserFriends },
+    ],
+    more: [
+      { to: "/inspections", label: "Стаята ми", icon: FaBroom },
+      { to: "/discipline", label: "Дисциплина", icon: FaGavel },
+      { to: "/announcements", label: "Съобщения", icon: FaBullhorn },
+      { to: "/repairs", label: "Ремонти", icon: FaTools },
+      { to: "/rules", label: "Правила", icon: FaBook },
+    ],
+  },
+  maintenance: {
+    main: [
+      { to: "/repairs", label: "Ремонти", icon: FaTools, match: ["/repairs", "/", "/home"] },
+      { to: "/announcements", label: "Съобщения", icon: FaBullhorn },
+    ],
+    more: [],
+  },
+};
+MENUS.counselor = MENUS.admin;
+
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -36,6 +95,8 @@ const Navbar = () => {
   const [seenIds, setSeenIds] = useState(readSeenIds);
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef(null);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -43,6 +104,9 @@ const Navbar = () => {
   };
 
   const isActive = (path) => location.pathname === path;
+  const itemActive = (item) => (item.match || [item.to]).includes(location.pathname);
+  const menu = MENUS[currentUser?.role] || { main: [HOME], more: [] };
+  const activeMore = menu.more.find(itemActive);
 
   const loadFeed = useCallback(async () => {
     if (!token) {
@@ -95,6 +159,27 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", onClick);
   }, [open]);
 
+  // Close "Още" on navigation, outside click or Escape.
+  useEffect(() => {
+    setMoreOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const onClick = (event) => {
+      if (moreRef.current && !moreRef.current.contains(event.target)) setMoreOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setMoreOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [moreOpen]);
+
   const unreadCount = feed.filter((item) => !seenIds.includes(item.id)).length;
 
   const toggleDropdown = () => {
@@ -129,7 +214,7 @@ const Navbar = () => {
           </Link>
 
           {token ? (
-            <div className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
               {currentUser?.role === "student" && (
                 <Link
                   to="/sos"
@@ -142,126 +227,67 @@ const Navbar = () => {
                   SOS
                 </Link>
               )}
-              <Link
-                to="/"
-                className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors ${
-                  isActive("/") || isActive("/home") || isActive("/admin")
-                    ? "bg-white/20 text-white"
-                    : "text-red-100 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                Начало
-              </Link>
-              {["admin", "counselor"].includes(currentUser?.role) && (
+
+              {menu.main.map((item) => (
                 <Link
-                  to="/attendance"
-                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                    isActive("/attendance")
-                      ? "bg-white/20 text-white"
-                      : "text-red-100 hover:bg-white/10 hover:text-white"
+                  key={item.to}
+                  to={item.to}
+                  className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
+                    itemActive(item) ? "bg-white/20 text-white" : "text-red-100 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <FaClipboardCheck size={13} />
-                  Присъствие
+                  {item.icon && <item.icon size={13} aria-hidden="true" />}
+                  {item.label}
                 </Link>
+              ))}
+
+              {menu.more.length > 0 && (
+                <div className="relative" ref={moreRef}>
+                  <button
+                    type="button"
+                    aria-haspopup="true"
+                    aria-expanded={moreOpen}
+                    onClick={() => setMoreOpen((value) => !value)}
+                    className={`px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
+                      moreOpen || menu.more.some(itemActive) ? "bg-white/20 text-white" : "text-red-100 hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    {activeMore ? activeMore.label : "Още"}
+                    <FaChevronDown size={10} aria-hidden="true" className={`transition-transform ${moreOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  {moreOpen && (
+                    <div className="absolute left-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1 shadow-xl" role="menu">
+                      {menu.more.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          role="menuitem"
+                          onClick={() => setMoreOpen(false)}
+                          className={`flex items-center gap-3 px-4 py-2.5 text-sm ${
+                            itemActive(item) ? "bg-red-50 font-semibold text-[#791c1c]" : "text-slate-700 hover:bg-slate-50"
+                          }`}
+                        >
+                          {item.icon && <item.icon size={14} aria-hidden="true" className="text-slate-400" />}
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               )}
-              {["admin", "counselor"].includes(currentUser?.role) && (
-                <Link
-                  to="/map"
-                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                    isActive("/map")
-                      ? "bg-white/20 text-white"
-                      : "text-red-100 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <FaMapMarkedAlt size={13} />
-                  Карта
-                </Link>
-              )}
-              {["admin", "counselor", "student"].includes(currentUser?.role) && (
-                <Link
-                  to="/kitchen"
-                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                    isActive("/kitchen")
-                      ? "bg-white/20 text-white"
-                      : "text-red-100 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <FaBlender size={13} />
-                  Кухня
-                </Link>
-              )}
-              {["admin", "counselor", "student"].includes(currentUser?.role) && (
-                <Link
-                  to="/inspections"
-                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                    isActive("/inspections")
-                      ? "bg-white/20 text-white"
-                      : "text-red-100 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <FaBroom size={13} />
-                  {currentUser?.role === "student" ? "Стаята ми" : "Проверка"}
-                </Link>
-              )}
-              {["admin", "counselor", "student"].includes(currentUser?.role) && (
-                <Link
-                  to="/discipline"
-                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                    isActive("/discipline") || isActive("/rules")
-                      ? "bg-white/20 text-white"
-                      : "text-red-100 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <FaGavel size={13} />
-                  Дисциплина
-                </Link>
-              )}
-              {["admin", "counselor", "student"].includes(currentUser?.role) && (
-                <Link
-                  to="/visitors"
-                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                    isActive("/visitors")
-                      ? "bg-white/20 text-white"
-                      : "text-red-100 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <FaUserFriends size={13} />
-                  Гости
-                </Link>
-              )}
-              <Link
-                to="/announcements"
-                className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                  isActive("/announcements")
-                    ? "bg-white/20 text-white"
-                    : "text-red-100 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <FaBullhorn size={13} />
-                Съобщения
-              </Link>
-              <Link
-                to="/repairs"
-                className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                  isActive("/repairs")
-                    ? "bg-white/20 text-white"
-                    : "text-red-100 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                <FaTools size={13} />
-                Ремонти
-              </Link>
+
+              <span className="mx-1 hidden h-6 w-px bg-white/20 sm:block" aria-hidden="true" />
+
               <Link
                 to="/account"
-                className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
-                  isActive("/account")
-                    ? "bg-white/20 text-white"
-                    : "text-red-100 hover:bg-white/10 hover:text-white"
+                aria-label="Акаунт"
+                title="Акаунт"
+                className={`px-2 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors flex items-center gap-2 ${
+                  isActive("/account") ? "bg-white/20 text-white" : "text-red-100 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Avatar user={currentUser} className="w-6 h-6 text-[10px]" />
-                Акаунт
+                <Avatar user={currentUser} className="w-7 h-7 text-[10px]" />
+                <span className="hidden xl:inline">Акаунт</span>
               </Link>
 
               <div className="relative flex justify-center" ref={dropdownRef}>
@@ -315,10 +341,12 @@ const Navbar = () => {
 
               <button
                 onClick={handleLogout}
+                aria-label="Излез"
+                title="Излез"
                 className="px-3 py-2 bg-white text-[#791c1c] rounded-lg text-xs sm:text-sm font-semibold hover:bg-red-50 transition-colors flex items-center justify-center gap-2"
               >
                 <FaSignOutAlt size={13} />
-                Излез
+                <span className="hidden lg:inline">Излез</span>
               </button>
             </div>
           ) : (
