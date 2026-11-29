@@ -30,6 +30,7 @@ import {
   getOccupancySummary,
   getPendingRequests,
   getKitchen,
+  getInspectionBoard,
   getRepairRequests,
   getRoster,
   getRecentNotifications,
@@ -189,6 +190,7 @@ const AdminHome = ({ view = "overview" }) => {
   const [pendingRequests, setPendingRequests] = useState([]);
   const [repairs, setRepairs] = useState([]);
   const [kitchen, setKitchen] = useState(null);
+  const [inspections, setInspections] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [managedUsers, setManagedUsers] = useState([]);
   const [calendarMonth, setCalendarMonth] = useState(currentMonthValue());
@@ -246,6 +248,9 @@ const AdminHome = ({ view = "overview" }) => {
       getKitchen(token)
         .then((data) => setKitchen(data || null))
         .catch(() => setKitchen(null)),
+      getInspectionBoard(token)
+        .then((data) => setInspections(Array.isArray(data) ? data : null))
+        .catch(() => setInspections(null)),
       fetchCalendar(calendarMonth),
     ];
 
@@ -605,6 +610,9 @@ const AdminHome = ({ view = "overview" }) => {
   const urgentRepairs = openRepairs.filter((repair) => repair.urgent).length;
   const busyDevices = kitchen ? kitchen.devices.filter((device) => device.used_by).length : 0;
   const kitchenPending = kitchen ? kitchen.pending.length : 0;
+  const inspectedToday = inspections ? inspections.filter((apartment) => apartment.today).length : 0;
+  const failedToday = inspections ? inspections.filter((apartment) => apartment.today && !apartment.today.passed).length : 0;
+  const repeatOffenders = inspections ? inspections.filter((apartment) => apartment.repeat_offender).length : 0;
 
   if (loading) {
     return (
@@ -651,7 +659,7 @@ const AdminHome = ({ view = "overview" }) => {
 
         {!isAttendance && (
           <>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
               <OverviewCard
                 to="/attendance"
                 value={occupancy ? `${occupancy.enrolled} / ${occupancy.total_students}` : "-"}
@@ -679,6 +687,21 @@ const AdminHome = ({ view = "overview" }) => {
                 label="Заети уреди в кухнята"
                 hint={kitchenPending > 0 ? `${kitchenPending} чакащи заявки за кухнята` : "Няма чакащи за кухнята"}
                 tone={kitchenPending > 0 ? "amber" : "slate"}
+              />
+              <OverviewCard
+                to="/inspections"
+                value={inspections ? `${inspectedToday} / ${inspections.length}` : "-"}
+                label="Проверени апартаменти днес"
+                hint={
+                  repeatOffenders > 0
+                    ? `${repeatOffenders} неизрядни 3+ пъти тази седмица`
+                    : failedToday > 0
+                      ? `${failedToday} неизрядни днес`
+                      : inspectedToday > 0
+                        ? "Всички проверени са изрядни"
+                        : "Още няма проверки днес"
+                }
+                tone={repeatOffenders > 0 ? "red" : failedToday > 0 ? "amber" : "slate"}
               />
             </div>
 
@@ -1132,7 +1155,7 @@ const AdminHome = ({ view = "overview" }) => {
                 {newUserForm.role === "student" && (
                   <input
                     aria-label="Стая"
-                    placeholder="Стая (напр. 214)"
+                    placeholder="Стая (напр. 217М или 217Г)"
                     maxLength={10}
                     value={newUserForm.room}
                     onChange={(event) => setNewUserForm((prev) => ({ ...prev, room: event.target.value }))}
@@ -1190,7 +1213,7 @@ const AdminHome = ({ view = "overview" }) => {
                           {editingUserForm.role === "student" && (
                             <input
                               aria-label="Стая"
-                              placeholder="Стая (напр. 214)"
+                              placeholder="Стая (напр. 217М или 217Г)"
                               maxLength={10}
                               value={editingUserForm.room}
                               onChange={(event) => setEditingUserForm((prev) => ({ ...prev, room: event.target.value }))}

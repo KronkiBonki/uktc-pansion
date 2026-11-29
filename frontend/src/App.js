@@ -13,6 +13,7 @@ import Repairs from "./components/Repairs";
 import Announcements from "./components/Announcements";
 import Kitchen from "./components/Kitchen";
 import Sos from "./components/Sos";
+import Inspections from "./components/Inspections";
 
 
 function App() {
@@ -33,6 +34,7 @@ function App() {
                 <Route path="/announcements" element={<Announcements />} />
                 <Route path="/kitchen" element={<Kitchen />} />
                 <Route path="/sos" element={<Sos />} />
+                <Route path="/inspections" element={<Inspections />} />
             </Routes>
         </Router>
     );

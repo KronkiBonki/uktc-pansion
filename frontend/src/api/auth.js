@@ -317,3 +317,19 @@ export const acknowledgeSos = async (token, id) =>
 
 export const resolveSos = async (token, id, note) =>
   requestJson(`${API_BASE}/sos/${id}/resolve`, jsonBody(token, "POST", { note }));
+
+// --- Room inspections ------------------------------------------------------
+
+export const getInspectionBoard = async (token) =>
+  requestJson(`${API_BASE}/inspections/today`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+// parts: [{ part: "small"|"big"|"corridor"|"toilet"|"bathroom", rating: "clean"|"ok"|"dirty", note }]
+export const saveInspection = async (token, dormitory, unit, parts, recheck) =>
+  requestJson(`${API_BASE}/inspections/today`, jsonBody(token, "PUT", { dormitory, unit, parts, recheck }));
+
+export const getMyInspection = async (token) =>
+  requestJson(`${API_BASE}/inspections/mine`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });

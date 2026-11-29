@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaBlender, FaBullhorn, FaClipboardCheck, FaLifeRing, FaSignOutAlt, FaTools } from "react-icons/fa";
+import { FaBell, FaBlender, FaBroom, FaBullhorn, FaClipboardCheck, FaLifeRing, FaSignOutAlt, FaTools } from "react-icons/fa";
 import { getCurrentUser, getNotificationFeed } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
@@ -174,6 +174,19 @@ const Navbar = () => {
                 >
                   <FaBlender size={13} />
                   Кухня
+                </Link>
+              )}
+              {["admin", "counselor", "student"].includes(currentUser?.role) && (
+                <Link
+                  to="/inspections"
+                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                    isActive("/inspections")
+                      ? "bg-white/20 text-white"
+                      : "text-red-100 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <FaBroom size={13} />
+                  {currentUser?.role === "student" ? "Стаята ми" : "Проверка"}
                 </Link>
               )}
               <Link
