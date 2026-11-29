@@ -11,7 +11,7 @@ import {
   getRules,
 } from "../api/auth";
 import { AnnouncementsPreview } from "./Announcements";
-import MiniMap, { MiniMapLegend } from "./MiniMap";
+import MiniMap, { MiniMapLegend, MiniMapStyleSwitch, useMiniMapStyle } from "./MiniMap";
 import { SOS_UPDATED_EVENT, sosCategoryLabel } from "./Sos";
 import { formatDateTimeBg, formatTimeBg } from "../utils/dateTime";
 
@@ -48,6 +48,7 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
   const [feed, setFeed] = useState([]);
   const [evacuations, setEvacuations] = useState([]);
   const [busySos, setBusySos] = useState(null);
+  const [mapStyle, setMapStyle] = useMiniMapStyle();
 
   const load = useCallback(() => {
     const t = token();
@@ -296,23 +297,21 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
 
       {map?.dormitory === "1" && (
         <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex items-baseline justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-extrabold text-slate-900">
               Общежитие 1 {evacuation ? <span className="text-red-600">· евакуация</span> : "на един поглед"}
             </h2>
-            <Link to="/map" className="text-sm font-semibold">
-              Отвори картата →
-            </Link>
+            <div className="flex items-center gap-3">
+              <MiniMapStyleSwitch style={mapStyle} onChange={setMapStyle} />
+              <Link to="/map" className="text-sm font-semibold">
+                Отвори картата →
+              </Link>
+            </div>
           </div>
-          <div className="max-w-4xl">
-            <MiniMap
-              apartments={map.apartments}
-              evacuation={evacuation}
-              kitchenBusy={busy}
-              kitchenTotal={kitchen?.devices.length ?? 10}
-            />
+          <div className="max-w-5xl">
+            <MiniMap style={mapStyle} apartments={map.apartments} evacuation={evacuation} kitchenBusy={busy} />
           </div>
-          <MiniMapLegend evacuation={evacuation} />
+          <MiniMapLegend style={mapStyle} evacuation={evacuation} />
         </section>
       )}
     </div>
