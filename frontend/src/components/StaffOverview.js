@@ -9,6 +9,8 @@ import {
   getNoiseReports,
   getNotificationFeed,
   getRules,
+  getSickToday,
+  getVisits,
 } from "../api/auth";
 import { AnnouncementsPreview } from "./Announcements";
 import MiniMap, { MiniMapLegend, MiniMapStyleSwitch, useMiniMapStyle } from "./MiniMap";
@@ -47,6 +49,8 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
   const [map, setMap] = useState(null);
   const [feed, setFeed] = useState([]);
   const [evacuations, setEvacuations] = useState([]);
+  const [sick, setSick] = useState([]);
+  const [visits, setVisits] = useState([]);
   const [busySos, setBusySos] = useState(null);
   const [mapStyle, setMapStyle] = useMiniMapStyle();
 
@@ -59,6 +63,8 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
     getRules(t).then(setRules).catch(() => setRules(null));
     getDormMap(t).then(setMap).catch(() => setMap(null));
     getNotificationFeed(t).then((d) => setFeed(Array.isArray(d) ? d : [])).catch(() => setFeed([]));
+    getSickToday(t).then((d) => setSick(Array.isArray(d) ? d : [])).catch(() => setSick([]));
+    getVisits(t).then((d) => setVisits(Array.isArray(d) ? d : [])).catch(() => setVisits([]));
     getActiveEvacuations(t).then((d) => setEvacuations(Array.isArray(d) ? d : [])).catch(() => setEvacuations([]));
   }, []);
 
@@ -85,6 +91,8 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
   const busy = kitchen ? kitchen.devices.filter((d) => d.used_by).length : 0;
   const kitchenPending = kitchen?.can_review ? kitchen.pending.length : 0;
   const evacuation = evacuations.find((e) => e.dormitory === "1");
+  const pendingVisits = visits.filter((v) => v.status === "pending");
+  const guestsInside = visits.filter((v) => v.status === "inside");
   const missingRules = rules?.id && rules.not_confirmed ? rules.not_confirmed.length : 0;
 
   // "За теб днес": everything that waits for someone, most urgent first.
@@ -95,6 +103,7 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
     inspections && inspections.length - inspected && { n: inspections.length - inspected, text: "апартамента още не са проверени днес", to: "/inspections", btn: "Започни проверка", weight: 4 },
     recheck && { n: recheck, text: "апартамента чакат повторна проверка", to: "/inspections", btn: "Провери отново", weight: 4 },
     notMarked.length && { n: notMarked.length, text: "ученици не са отбелязани за днешната оборка", to: "/discipline", btn: "Отбележи", weight: 5 },
+    pendingVisits.length && { n: pendingVisits.length, text: "гости чакат одобрение", to: "/visitors", btn: "Към гостите", weight: 2 },
     newRepairs.length && { n: newRepairs.length, text: "нови заявки за ремонт", to: "/repairs", btn: "Виж", weight: 6 },
     missingRules && { n: missingRules, text: "ученици още не са потвърдили правилата", to: "/rules", btn: "Кои са", weight: 7 },
   ]
@@ -179,7 +188,13 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
           to="/attendance"
           label="В общежитието"
           value={occupancy ? `${occupancy.enrolled} / ${occupancy.total_students}` : "–"}
-          sub={pendingRequests.length ? `${pendingRequests.length} чакат отписване` : "няма чакащи отписвания"}
+          sub={[
+            pendingRequests.length ? `${pendingRequests.length} чакат отписване` : null,
+            sick.length ? `${sick.length} болни` : null,
+            guestsInside.length ? `${guestsInside.length} гости` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ") || "няма чакащи отписвания"}
           tone="green"
         />
         <Kpi
@@ -251,6 +266,37 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
         </div>
 
         <div className="space-y-5">
+          {(sick.length > 0 || guestsInside.length > 0) && (
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+              <h2 className="text-lg font-extrabold text-slate-900">Днес в общежитието</h2>
+              {sick.length > 0 && (
+                <div className="mt-2">
+                  <div className="text-xs font-bold uppercase tracking-wide text-amber-700">Болни ({sick.length})</div>
+                  <ul className="mt-1 space-y-1 text-sm">
+                    {sick.map((s) => (
+                      <li key={s.id}>
+                        <b>{s.student_name}</b>
+                        {s.student_room ? <span className="text-slate-500"> · {s.student_room}</span> : ""}
+                        {s.note ? <span className="text-slate-500"> — „{s.note}“</span> : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {guestsInside.length > 0 && (
+                <div className="mt-3">
+                  <div className="text-xs font-bold uppercase tracking-wide text-blue-700">Гости в момента ({guestsInside.length})</div>
+                  <ul className="mt-1 space-y-1 text-sm">
+                    {guestsInside.map((v) => (
+                      <li key={v.id}>
+                        <b>{v.guest_name}</b> <span className="text-slate-500">при {v.student_name}{v.student_room ? ` · ${v.student_room}` : ""}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
           <AnnouncementsPreview limit={2} />
 
           <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">

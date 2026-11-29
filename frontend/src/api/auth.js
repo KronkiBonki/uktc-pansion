@@ -403,3 +403,24 @@ export const markMyselfOut = async (token) =>
 
 export const endEvacuation = async (token, evacuationId) =>
   requestJson(`${API_BASE}/evacuations/${evacuationId}/end`, jsonBody(token, "POST", {}));
+
+// --- Sick today & visitors -------------------------------------------------
+
+export const reportSick = async (token, note) => requestJson(`${API_BASE}/sick`, jsonBody(token, "POST", { note }));
+
+export const cancelSick = async (token) =>
+  requestJson(`${API_BASE}/sick/today`, { method: "DELETE", headers: authHeaders(token, { Accept: "application/json" }) });
+
+export const getMySick = async (token) => getJson(token, "/sick/mine");
+
+export const getSickToday = async (token) => getJson(token, "/sick/today");
+
+export const requestVisit = async (token, visit) => requestJson(`${API_BASE}/visits`, jsonBody(token, "POST", visit));
+
+export const getMyVisits = async (token) => getJson(token, "/visits/mine");
+
+export const getVisits = async (token) => getJson(token, "/visits");
+
+// status: "approved" | "rejected" | "inside" | "left" | "cancelled"
+export const moveVisit = async (token, id, status) =>
+  requestJson(`${API_BASE}/visits/${id}/status`, jsonBody(token, "POST", { status }));

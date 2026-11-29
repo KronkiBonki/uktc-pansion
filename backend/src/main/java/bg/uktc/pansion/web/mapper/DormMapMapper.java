@@ -43,14 +43,16 @@ public final class DormMapMapper {
                 a.noise().stream().map(n -> new DormMapResponses.Noise(n.getId(), n.getRoom(), value(n.getStatus()),
                         n.getNote(), n.getCreatedAt())).toList(),
                 a.sos().stream().map(s -> new DormMapResponses.Sos(s.getId(), s.getStudent().getFullName(),
-                        value(s.getCategory()), value(s.getStatus()), s.getCreatedAt())).toList());
+                        value(s.getCategory()), value(s.getStatus()), s.getCreatedAt())).toList(),
+                a.guests().stream().map(g -> new DormMapResponses.Guest(g.getId(), g.getGuestName(),
+                        g.getStudent().getFullName(), g.getArrivedAt())).toList());
     }
 
     private static DormMapResponses.Resident toResident(DormMapView.Resident r) {
         User student = r.student();
         InspectionPart bedroom = RoomUnits.bedroomOf(student.getRoom());
         return new DormMapResponses.Resident(student.getId(), student.getFullName(), student.getRoom(),
-                bedroom == null ? null : bedroom.getValue(), r.presence(), r.cleanupsLeft());
+                bedroom == null ? null : bedroom.getValue(), r.presence(), r.cleanupsLeft(), r.sick());
     }
 
     public static DormMapResponses.Evacuation toEvacuation(EvacuationView view) {

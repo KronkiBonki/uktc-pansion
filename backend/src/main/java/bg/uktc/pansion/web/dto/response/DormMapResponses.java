@@ -20,11 +20,12 @@ public final class DormMapResponses {
             List<Part> inspection_parts,
             List<Repair> repairs,
             List<Noise> noise,
-            List<Sos> sos
+            List<Sos> sos,
+            List<Guest> guests
     ) {
     }
 
-    public record Resident(Long id, String name, String room, String bedroom, String presence, int cleanups_left) {
+    public record Resident(Long id, String name, String room, String bedroom, String presence, int cleanups_left, boolean sick) {
     }
 
     public record Part(String part, String rating, String note) {
@@ -38,6 +39,9 @@ public final class DormMapResponses {
     }
 
     public record Sos(Long id, String student_name, String category, String status, Instant created_at) {
+    }
+
+    public record Guest(Long id, String guest_name, String host_name, java.time.Instant arrived_at) {
     }
 
     public record Evacuation(

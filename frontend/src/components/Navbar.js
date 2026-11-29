@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { FaBell, FaBlender, FaBroom, FaGavel, FaMapMarkedAlt, FaBullhorn, FaClipboardCheck, FaLifeRing, FaSignOutAlt, FaTools } from "react-icons/fa";
+import { FaBell, FaBlender, FaBroom, FaGavel, FaMapMarkedAlt, FaUserFriends, FaBullhorn, FaClipboardCheck, FaLifeRing, FaSignOutAlt, FaTools } from "react-icons/fa";
 import { getCurrentUser, getNotificationFeed } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
@@ -215,6 +215,19 @@ const Navbar = () => {
                 >
                   <FaGavel size={13} />
                   Дисциплина
+                </Link>
+              )}
+              {["admin", "counselor", "student"].includes(currentUser?.role) && (
+                <Link
+                  to="/visitors"
+                  className={`px-3 py-2 rounded-lg text-center text-xs sm:text-sm font-medium transition-colors flex items-center justify-center gap-2 ${
+                    isActive("/visitors")
+                      ? "bg-white/20 text-white"
+                      : "text-red-100 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <FaUserFriends size={13} />
+                  Гости
                 </Link>
               )}
               <Link

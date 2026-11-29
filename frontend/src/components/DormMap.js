@@ -48,7 +48,7 @@ const PART_LABEL = (part, unit) =>
   ({ small: `${unit}М`, big: `${unit}Г`, corridor: "Коридор", toilet: "Тоалетна", bathroom: "Баня" })[part] || part;
 const SOS_LABEL = { sick: "Болен/а", injury: "Нараняване", room: "Проблем в стаята", safety: "Застрашен/а", other: "Друго" };
 
-export const emptyApartment = (unit) => ({ unit, residents: [], inspection: null, inspection_parts: [], repairs: [], noise: [], sos: [] });
+export const emptyApartment = (unit) => ({ unit, residents: [], inspection: null, inspection_parts: [], repairs: [], noise: [], sos: [], guests: [] });
 
 // How an apartment looks on the map for the chosen view.
 export const lookFor = (apartment, layer, evacuation) => {
@@ -66,7 +66,11 @@ export const lookFor = (apartment, layer, evacuation) => {
     if (residents.length === 0) return { ...COLORS.white, caption: "празен" };
     const inside = residents.filter((r) => r.presence !== "away").length;
     const pending = residents.some((r) => r.presence === "pending");
-    const caption = `${inside}/${residents.length} тук`;
+    const sickCount = residents.filter((r) => r.sick).length;
+    const guests = (a.guests || []).length;
+    const caption = [`${inside}/${residents.length} тук`, sickCount ? `${sickCount} болен` : null, guests ? `+${guests} гост` : null]
+      .filter(Boolean)
+      .join(" · ");
     if (pending) return { ...COLORS.amber, caption, label: "има чакащо отписване" };
     return inside ? { ...COLORS.green, caption } : { ...COLORS.grey, caption: "всички отписани" };
   }
@@ -174,6 +178,7 @@ const ApartmentPanel = ({ apartment, evacuation, onClose, onToggleOut, busy }) =
                             <span className={`rounded-full px-2 py-0.5 font-semibold ${PRESENCE_STYLE[r.presence]}`}>
                               {PRESENCE_LABEL[r.presence]}
                             </span>
+                            {r.sick && <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">болен/а днес</span>}
                             {r.cleanups_left > 0 && (
                               <span className="rounded-full bg-red-100 px-2 py-0.5 font-semibold text-red-800">
                                 {r.cleanups_left} оборки
@@ -230,6 +235,20 @@ const ApartmentPanel = ({ apartment, evacuation, onClose, onToggleOut, busy }) =
             </ul>
           )}
         </section>
+
+        {(a.guests || []).length > 0 && (
+          <section className="rounded-xl border border-blue-200 bg-blue-50 p-4">
+            <h3 className="mb-1 text-sm font-bold uppercase tracking-wide text-blue-700">Гости в момента</h3>
+            <ul className="space-y-1 text-sm text-blue-900">
+              {a.guests.map((g) => (
+                <li key={g.id}>
+                  <b>{g.guest_name}</b> при {g.host_name}
+                  {g.arrived_at ? ` · от ${formatTimeBg(g.arrived_at)}` : ""}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {a.repairs.length > 0 && (
           <section className="rounded-xl border border-slate-200 bg-white p-4">

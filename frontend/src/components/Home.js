@@ -10,6 +10,7 @@ import {
 import SignaturePad from "./SignaturePad";
 import CalendarPanel from "./CalendarPanel";
 import { AnnouncementsPreview } from "./Announcements";
+import StudentOverview from "./StudentOverview";
 import { formatDateTimeBg } from "../utils/dateTime";
 import {
   deriveEffectiveStatus,
@@ -240,8 +241,10 @@ const Home = () => {
       <div className="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-5">
         <div>
           <h1 className="text-xl font-bold text-gray-900 break-words">Здравей, {user?.full_name || "..."}</h1>
-          <p className="text-gray-400 text-sm">Актуализирай своето присъствие и следи календара</p>
+          <p className="text-gray-400 text-sm">Всичко за теб в общежитието на едно място</p>
         </div>
+
+        <StudentOverview />
 
         <AnnouncementsPreview />
 
