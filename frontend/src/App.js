@@ -18,6 +18,7 @@ import Discipline from "./components/Discipline";
 import Rules from "./components/Rules";
 import DormMap from "./components/DormMap";
 import Visitors from "./components/Visitors";
+import Stats from "./components/Stats";
 
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
                 <Route path="/rules" element={<Rules />} />
                 <Route path="/map" element={<DormMap />} />
                 <Route path="/visitors" element={<Visitors />} />
+                <Route path="/stats" element={<Stats />} />
             </Routes>
         </Router>
     );

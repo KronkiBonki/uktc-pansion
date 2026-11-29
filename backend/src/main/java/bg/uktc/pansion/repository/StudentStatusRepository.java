@@ -126,4 +126,14 @@ public interface StudentStatusRepository extends JpaRepository<StudentStatus, Lo
             ORDER BY u.dormitory
             """, nativeQuery = true)
     List<OccupancyRow> findOccupancyByDormitory(@Param("dormitory") String dormitory);
+
+    /** Every status row of the students of {@code dormitory} (null = all) up to {@code end}, oldest first. */
+    @Query("""
+            select s from StudentStatus s
+            join fetch s.student u
+            where s.timestamp < :end and (:dormitory is null or u.dormitory = :dormitory)
+            order by s.timestamp asc
+            """)
+    List<StudentStatus> findAllUpTo(@Param("end") java.time.Instant end,
+                                    @Param("dormitory") bg.uktc.pansion.domain.enums.Dormitory dormitory);
 }

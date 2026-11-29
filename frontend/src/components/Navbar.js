@@ -6,6 +6,7 @@ import {
   FaBook,
   FaBroom,
   FaBullhorn,
+  FaChartBar,
   FaChevronDown,
   FaClipboardCheck,
   FaGavel,
@@ -59,6 +60,7 @@ const MENUS = {
       { to: "/repairs", label: "Ремонти", icon: FaTools },
       { to: "/sos", label: "SOS сигнали", icon: FaLifeRing },
       { to: "/rules", label: "Правила", icon: FaBook },
+      { to: "/stats", label: "Статистика", icon: FaChartBar },
     ],
   },
   student: {

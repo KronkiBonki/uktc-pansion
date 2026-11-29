@@ -424,3 +424,9 @@ export const getVisits = async (token) => getJson(token, "/visits");
 // status: "approved" | "rejected" | "inside" | "left" | "cancelled"
 export const moveVisit = async (token, id, status) =>
   requestJson(`${API_BASE}/visits/${id}/status`, jsonBody(token, "POST", { status }));
+
+// --- Statistics ------------------------------------------------------------
+
+// period: "day" | "week" | "month" | "term" | "year"; dormitory: "1" | "2" | "" (both)
+export const getStats = async (token, period, dormitory) =>
+  getJson(token, `/stats?period=${encodeURIComponent(period)}${dormitory ? `&dormitory=${encodeURIComponent(dormitory)}` : ""}`);
