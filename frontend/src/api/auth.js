@@ -333,3 +333,52 @@ export const getMyInspection = async (token) =>
   requestJson(`${API_BASE}/inspections/mine`, {
     headers: authHeaders(token, { Accept: "application/json" }),
   });
+
+// --- Discipline (оборки, noise reports) -----------------------------------
+
+const getJson = (token, path) =>
+  requestJson(`${API_BASE}${path}`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const getDisciplineBoard = async (token) => getJson(token, "/discipline/board");
+
+export const getStudentDiscipline = async (token, studentId) => getJson(token, `/discipline/students/${studentId}`);
+
+export const getMyDiscipline = async (token) => getJson(token, "/discipline/mine");
+
+// reason: "noise" | "curfew" | "dirty_room" | "behavior" | "other"
+export const givePenalty = async (token, studentId, amount, reason, note) =>
+  requestJson(`${API_BASE}/discipline/penalties`, jsonBody(token, "POST", { student_id: studentId, amount, reason, note }));
+
+export const cancelPenalty = async (token, id, note) =>
+  requestJson(`${API_BASE}/discipline/penalties/${id}/cancel`, jsonBody(token, "POST", { note }));
+
+// status: "done" | "missed"
+export const markCleanup = async (token, studentId, status) =>
+  requestJson(`${API_BASE}/discipline/sessions`, jsonBody(token, "POST", { student_id: studentId, status }));
+
+export const undoCleanup = async (token, sessionId) =>
+  requestJson(`${API_BASE}/discipline/sessions/${sessionId}`, {
+    method: "DELETE",
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+export const reportNoise = async (token, room, note) =>
+  requestJson(`${API_BASE}/discipline/noise`, jsonBody(token, "POST", { room, note }));
+
+export const getMyNoiseReports = async (token) => getJson(token, "/discipline/noise/mine");
+
+export const getNoiseReports = async (token) => getJson(token, "/discipline/noise");
+
+export const handleNoiseReport = async (token, id, note) =>
+  requestJson(`${API_BASE}/discipline/noise/${id}/handle`, jsonBody(token, "POST", { note }));
+
+// --- Dorm rules ------------------------------------------------------------
+
+export const getRules = async (token) => getJson(token, "/rules");
+
+export const updateRules = async (token, body) => requestJson(`${API_BASE}/rules`, jsonBody(token, "PUT", { body }));
+
+export const acknowledgeRules = async (token) =>
+  requestJson(`${API_BASE}/rules/acknowledge`, jsonBody(token, "POST", {}));

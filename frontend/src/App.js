@@ -14,6 +14,8 @@ import Announcements from "./components/Announcements";
 import Kitchen from "./components/Kitchen";
 import Sos from "./components/Sos";
 import Inspections from "./components/Inspections";
+import Discipline from "./components/Discipline";
+import Rules from "./components/Rules";
 
 
 function App() {
@@ -35,6 +37,8 @@ function App() {
                 <Route path="/kitchen" element={<Kitchen />} />
                 <Route path="/sos" element={<Sos />} />
                 <Route path="/inspections" element={<Inspections />} />
+                <Route path="/discipline" element={<Discipline />} />
+                <Route path="/rules" element={<Rules />} />
             </Routes>
         </Router>
     );

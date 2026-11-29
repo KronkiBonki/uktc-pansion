@@ -46,6 +46,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
             """)
     List<String> findMaintenanceEmails();
 
+    @Query("""
+            select u.email from User u
+            where u.role = bg.uktc.pansion.domain.enums.Role.ADMIN
+            """)
+    List<String> findAdminEmails();
+
     /** Everyone an announcement reaches: users of that dorm plus users without a dorm (admins, maintenance). */
     @Query("""
             select u.email from User u
