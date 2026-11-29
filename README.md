@@ -1,146 +1,156 @@
-# UKTC Pansion
+# UKTC Pansion — система за общежитията на УКТЦ
 
-**Made by:** Zdravko Anev — 22314 · Dimitur Georgiev — 22313
+[![CI](https://github.com/KronkiBonki/uktc-pansion/actions/workflows/ci.yml/badge.svg)](https://github.com/KronkiBonki/uktc-pansion/actions/workflows/ci.yml)
 
-Dormitory (pansion) enrollment management system for a school: students check in/out, staff
-(counselors and admins) review unenrollment requests with digital signatures, everyone shares a
-calendar, and every action is mirrored to email and an audit log.
- 
-- **Frontend:** React (Vercel)
-- **Backend:** Java 21 + Spring Boot 3.3 (Railway)
-- **Database:** MySQL 8
+Уеб система за ежедневието в общежитията на НПГ по КТС – Правец: присъствие, проверка на стаите,
+дисциплина, кухня и пералня, гости, ремонти, SOS сигнали и евакуация — за ученици, възпитатели,
+администрация и поддръжка.
 
-> The backend was migrated from a PHP monolith to a layered Spring Boot application. The HTTP API is
-> now a clean REST API under `/api/v1`.
+Проект за Националния есенен турнир по информационни технологии **„Джон Атанасов“** 2026,
+категория **„Разпределени приложения“**.
 
-## Architecture
+---
 
-The backend (`backend/`) is organised in clean layers with one responsibility each:
+## Какъв проблем решава
+
+Днес общежитието работи с тетрадки, обаждания и листчета на вратата: кой е тук тази вечер, коя
+стая е мръсна, кой има наказание, кой ползва пералнята, кога идва майка ми. Възпитателите сменят
+общежитието, в което дежурят, и информацията се губи между тях.
+
+UKTC Pansion събира всичко това на едно място, достъпно от телефон или компютър, и показва на
+всеки само това, което му трябва.
+
+## Функции
+
+### Ученик
+- **Начало** с всичко важно: статус, оставащи оборки, днешната проверка на стаята, свободни уреди в кухнята, следващият гост.
+- **Записване и отписване** от общежитието с подпис; отписването се одобрява от възпитател.
+- **SOS бутон** — възпитателят на дежурство получава сигнал веднага (имейл + червена лента на всяка страница). Екранът напомня, че при опасност за живота се звъни на 112.
+- **„Болен/а съм днес“** — отбелязва, че оставаш в общежитието вместо да ходиш на училище.
+- **Кухня и пералня** — заявка за един или няколко уреда (4 котлона, фурна, микровълнова, 3 перални, сушилня) с автоматично освобождаване по таймер.
+- **Гости** — заявка за посещение до 2 седмици напред.
+- **Ремонти** — заявка с вид, място и спешност; виждаш кога е поправено.
+- **Сигнал за шум** — анонимен.
+- **Правила** на общежитието за потвърждаване; съобщения и календар.
+
+### Възпитател
+- **Начало-обобщение**: спешни сигнали, 6 ключови числа, списък „За теб днес“ по спешност, мини карта на общежитието (изглед „План“ или „Сграда“), последна активност.
+- **„Днес дежуря в“** Общежитие 1, 2 или двете — вижда ученици, заявки и имейли само за избраното.
+- **Карта на Общежитие 1** — 4 етажа с апартаментите (малка/голяма стая); изгледи *Присъствие, Проверка, Оборки, Ремонти, Шум и SOS*; натискане на апартамент показва кой живее там.
+- **Проверка на стаите** — оценка Чисто / Става / Мръсно за 217М, 217Г, коридор, тоалетна и баня; едно „Мръсно“ прави апартамента неизряден; повторна проверка; предупреждение при 3+ неизрядни дни за седмица.
+- **Дисциплина (оборки)** — дава оборки с причина, отбелязва всяка сутрин „изпълни / не се яви“ (неявяване = +1); администраторът получава имейл на всеки 10 оборки.
+- **Евакуация** — учебна или истинска: всички получават сигнал, възпитателите отбелязват кой е навън на картата, накрая се записват време и липсващи.
+- Одобряване на отписвания, кухнята (Общежитие 1), гостите; съобщения; SOS сигнали.
+- **Статистика** за ден, седмица, месец, срок и учебна година — присъствие, чистота, оборки, ремонти, SOS, кухня, евакуации; графики, таблица и печат.
+
+### Администратор
+- Всичко, което може възпитател, за двете общежития.
+- Потребители и роли, номера на стаите (напр. **217М / 217Г**), правила на общежитието, отмяна на оборки.
+- **Демо режим** за представяне (виж по-долу).
+
+### Майстор (поддръжка)
+- Всички заявки за ремонт, промяна на статуса и коментар към ученика; съобщения до общежитията.
+
+## Бърз старт
+
+Нужни са **Git** и **Docker Desktop**.
+
+```bash
+git clone https://github.com/KronkiBonki/uktc-pansion.git
+cd uktc-pansion
+cp .env.example .env      # в Windows: copy .env.example .env
+```
+
+В `.env` добави имейла, с който ще бъдеш администратор:
 
 ```
-web (controllers, DTOs, mappers)      HTTP only – no business logic
-   -> service (interfaces + impl)     use-cases, transactions, validation
-        -> repository (Spring Data)   persistence
-             -> domain (entities)     JPA model + enums
-notification (events + dispatcher + mail transport)   cross-cutting, async
-security (JWT filter, provider, config)               authentication/authorization
-config (typed @ConfigurationProperties)               configuration
+SYSTEM_ADMIN_EMAIL=твоят@имейл.bg
 ```
 
-### SOLID & design patterns
-
-- **Single Responsibility** – controllers map HTTP, services own use-cases, `ApiMapper` does
-  DTO translation, `RolePolicy`/`PasswordPolicy`/`InputValidator` each own one rule set.
-- **Open/Closed + Dependency Inversion** – services depend on interfaces (`UserService`,
-  `EnrollmentService`, `CalendarService`, `NotificationService`, `MailTransport`); concrete impls
-  are injected.
-- **Strategy** – `MailTransport` abstracts delivery (`SmtpMailTransport` today; add providers
-  without touching callers). Falls back to log-only when no SMTP host is configured.
-- **Observer / event-driven** – business services publish domain events
-  (`UserRegisteredEvent`, `UnenrollmentReviewedEvent`, `CalendarEventChangedEvent`, …). The
-  `NotificationDispatcher` listens **after commit** on a dedicated executor and composes the emails,
-  so notifications never block or roll back the originating request.
-- **Repository** – Spring Data JPA. **Factory** – `TokenFactory` for opaque tokens.
-- **Value objects / records** – DTOs and commands are immutable records.
-
-### New functionality (account security)
-
-- **Login lockout** – temporary 429 after repeated failed logins (`login_attempts`).
-- **Password no-reuse** – previous password hashes are remembered (`password_history`).
-- **Email verification** – optional (`SECURITY_REQUIRE_EMAIL_VERIFICATION=true`); issues a
-  single-use verification link and blocks login until verified.
-
-## REST API (`/api/v1`)
-
-| Method & path | Description | Access |
-|---|---|---|
-| `POST /auth/login` | Log in, returns JWT | public |
-| `POST /auth/register` | Self-registration | public |
-| `POST /auth/password-reset/request` | Request reset link | public |
-| `POST /auth/password-reset/confirm` | Set new password | public |
-| `POST /auth/verify-email` | Confirm email | public |
-| `GET /users/me` | Current user | any |
-| `GET/POST /users`, `PUT/DELETE /users/{id}` | Manage users | admin |
-| `POST /enrollment/status` | Check in / request check-out | student |
-| `GET /enrollment/history` | My recent activity | any |
-| `GET /enrollment/records/week` | Weekly board | staff |
-| `GET /enrollment/requests/pending` | Pending requests | staff |
-| `POST /enrollment/requests/{id}/approve` `/reject` | Review request | staff |
-| `GET /calendar?month=YYYY-MM` | Calendar + summary/attendance | any |
-| `POST/PUT/DELETE /calendar/events[/{id}]` | Manage events | admin |
-| `GET/DELETE /notifications[/{id}]` | Email audit log | admin |
-| `GET /health` | Health check | public |
-
-## Run locally (Docker Compose)
+Стартирай:
 
 ```bash
 docker compose up --build
 ```
 
-- Frontend: http://localhost:8080
-- Mailpit (captured emails): http://localhost:8025
-- Schema is created/migrated automatically by **Flyway** (`backend/src/main/resources/db/migration`).
+| Адрес | Какво е |
+|---|---|
+| http://localhost:8080 | Приложението — регистрирай се с имейла от `.env`, за да си администратор |
+| http://localhost:8025 | Mailpit — тук пристигат всички имейли при локална работа |
 
-The first account registered with the `SYSTEM_ADMIN_EMAIL` becomes the admin.
+## Демо режим
 
-## Docker Hub images
+За представяне без истински данни: влез като администратор → **Начало → „Демо режим“ → включи**.
 
-The two images we build (`backend` and `frontend`) are published publicly on Docker Hub:
+Системата добавя възпитатели, майстор и 40 ученици в стаи от Общежитие 1 и 2, с история за
+последните 2 седмици: записвания, проверки, оборки, ремонти, кухня, гости, SOS сигнали и
+учебни евакуации. Всички демо акаунти са с имейл `@demo.uktc`; паролата и списъкът се показват
+в панела. Изключването изтрива **само** демо данните.
 
-- **Backend:** https://hub.docker.com/r/zdravko107/uktc-pansion-backend
-- **Frontend:** https://hub.docker.com/r/zdravko107/uktc-pansion-frontend
+На истинска инсталация демо режимът се скрива с `DEMO_MODE_ALLOWED=false` в `.env`.
 
-### Build and push the images
+## Технологии
 
-```bash
-docker login
+| Част | Технология |
+|---|---|
+| Frontend | React 19, React Router 7, Tailwind CSS, react-icons |
+| Backend | Java 21, Spring Boot 3.3 (Web, Security, Data JPA, Validation, Mail), JWT |
+| База данни | MySQL 8, миграции с Flyway |
+| Инфраструктура | Docker Compose (db, backend, frontend с nginx, Mailpit) |
+| Тестове | JUnit 5 + AssertJ, GitHub Actions |
 
-# Build both images using the tags declared in compose.yml
-docker compose build
+## Архитектура
 
-# Push both to Docker Hub
-docker compose push
+```
+Браузър (React)  ──HTTP──►  nginx (frontend)  ──/api──►  Spring Boot (REST /api/v1)  ──►  MySQL
+                                                              │
+                                                              └─► събития след запис ─► имейли (SMTP / Mailpit)
 ```
 
-Or build/push each image manually:
+Backend-ът е разделен на слоеве с една отговорност всеки:
 
-```bash
-docker build -t zdravko107/uktc-pansion-backend:latest ./backend
-docker build -t zdravko107/uktc-pansion-frontend:latest ./frontend
-
-docker push zdravko107/uktc-pansion-backend:latest
-docker push zdravko107/uktc-pansion-frontend:latest
+```
+web          контролери, DTO-та, мапери      — само HTTP
+service      бизнес логика и транзакции      — интерфейси + имплементации
+  support    правила като чисти класове     — KitchenRules, InspectionRules, DisciplineRules, StatsPeriods…
+repository   Spring Data JPA
+domain       JPA ентитита и enum-и
+notification събития и изпращане на имейли   — асинхронно, след успешен запис
+security     JWT филтър и роли
 ```
 
-### Run straight from the published images
+- Правата се проверяват на сървъра (`@PreAuthorize` + правила за общежитието на дежурство), не само в интерфейса.
+- Правилата (кой може да одобри кухнята, кога апартамент е неизряден, кога се праща известие за оборки, периоди на статистиката) са в малки класове без зависимости и са покрити с unit тестове.
+- Имейлите се пращат чрез събития **след** записа в базата, така че бавен имейл никога не спира или връща назад заявката.
+- Схемата на базата се променя само чрез номерирани Flyway миграции (`backend/src/main/resources/db/migration`).
 
-Because `compose.yml` declares an `image:` for each service, anyone can pull and run
-without building locally:
+## Структура
 
-```bash
-docker compose pull
-docker compose up
+```
+backend/     Spring Boot приложение (Maven)
+frontend/    React приложение
+compose.yml  стартиране на всичко с Docker
+.env.example примерни настройки
 ```
 
-## Run the backend directly
+## Тестове
 
 ```bash
 cd backend
-./mvnw spring-boot:run    # or: mvn spring-boot:run
+./mvnw test        # в Windows: mvnw.cmd test
 ```
 
-Configuration is environment-driven; see [`backend/.env.example`](backend/.env.example).
+GitHub Actions пуска тестовете и сглобява frontend-а при всяко качване (значката горе).
 
-## Deployment
+## Авторство
 
-- **Backend (Railway):** build from `backend/` (Dockerfile builds the Spring Boot jar). Provide
-  the MySQL variables (`MYSQLHOST/MYSQLPORT/MYSQLDATABASE/MYSQLUSER/MYSQLPASSWORD` or
-  `SPRING_DATASOURCE_URL`) plus `JWT_SECRET`, `SYSTEM_ADMIN_EMAIL`, `CORS_ALLOWED_ORIGINS`,
-  `FRONTEND_BASE_URL`, and the `MAIL_*` SMTP settings. The app listens on `$PORT` (default 8080).
-- **Frontend (Vercel):** root `frontend`, set `REACT_APP_API_URL` to the backend origin.
-- Health check path: `GET /health`.
+Разработен от **Константин Найденов** за Националния есенен турнир по ИТ „Джон Атанасов“ 2026.
 
-## Notes
+Вдъхновен от проекта за записване в общежитието на **Здравко Анев** и **Димитър Георгиев**.
 
-- Local Mailpit is for development only; real email requires a real SMTP provider.
-- For production set `CORS_ALLOWED_ORIGINS` to your real frontend URL.
+## Бъдещо развитие
+
+- **WordPress плъгин** за новия сайт на uktc.bg — инсталиране като обикновен плъгин.
+- План на **Общежитие 2** за картата.
+- Вход в общежитието с **QR код**.
+- Мобилно приложение с push известия.
