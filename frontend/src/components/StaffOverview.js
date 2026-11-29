@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   acknowledgeSos,
+  getActiveEvacuations,
   getActiveSos,
   getDisciplineBoard,
   getDormMap,
@@ -10,10 +11,8 @@ import {
   getRules,
 } from "../api/auth";
 import { AnnouncementsPreview } from "./Announcements";
-import FloorPlan from "./FloorPlan";
-import { lookFor, emptyApartment } from "./DormMap";
+import MiniMap, { MiniMapLegend } from "./MiniMap";
 import { SOS_UPDATED_EVENT, sosCategoryLabel } from "./Sos";
-import { DORM_ONE_FLOORS } from "../utils/dormLayout";
 import { formatDateTimeBg, formatTimeBg } from "../utils/dateTime";
 
 const token = () => localStorage.getItem("token");
@@ -41,13 +40,13 @@ const SEVERITY_DOT = { info: "bg-blue-500", success: "bg-green-500", warning: "b
  * into every section. Takes the data AdminHome already loads and fetches the rest itself.
  */
 const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, inspections }) => {
-  const navigate = useNavigate();
   const [sos, setSos] = useState([]);
   const [noise, setNoise] = useState([]);
   const [discipline, setDiscipline] = useState(null);
   const [rules, setRules] = useState(null);
   const [map, setMap] = useState(null);
   const [feed, setFeed] = useState([]);
+  const [evacuations, setEvacuations] = useState([]);
   const [busySos, setBusySos] = useState(null);
 
   const load = useCallback(() => {
@@ -59,6 +58,7 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
     getRules(t).then(setRules).catch(() => setRules(null));
     getDormMap(t).then(setMap).catch(() => setMap(null));
     getNotificationFeed(t).then((d) => setFeed(Array.isArray(d) ? d : [])).catch(() => setFeed([]));
+    getActiveEvacuations(t).then((d) => setEvacuations(Array.isArray(d) ? d : [])).catch(() => setEvacuations([]));
   }, []);
 
   useEffect(() => {
@@ -83,6 +83,7 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
   const recheck = inspections ? inspections.filter((a) => a.today?.recheck).length : 0;
   const busy = kitchen ? kitchen.devices.filter((d) => d.used_by).length : 0;
   const kitchenPending = kitchen?.can_review ? kitchen.pending.length : 0;
+  const evacuation = evacuations.find((e) => e.dormitory === "1");
   const missingRules = rules?.id && rules.not_confirmed ? rules.not_confirmed.length : 0;
 
   // "За теб днес": everything that waits for someone, most urgent first.
@@ -114,8 +115,6 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
     return { cleanShare, best, fixed };
   }, [inspections, repairs]);
 
-  const apartments = useMemo(() => Object.fromEntries((map?.apartments || []).map((a) => [a.unit, a])), [map]);
-  const presenceLook = (unit) => lookFor(apartments[unit] || emptyApartment(unit), "presence", null);
 
   const comeNow = async (alert) => {
     setBusySos(alert.id);
@@ -297,32 +296,23 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
 
       {map?.dormitory === "1" && (
         <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900">Общежитие 1 на един поглед</h2>
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-lg font-extrabold text-slate-900">
+              Общежитие 1 {evacuation ? <span className="text-red-600">· евакуация</span> : "на един поглед"}
+            </h2>
             <Link to="/map" className="text-sm font-semibold">
               Отвори картата →
             </Link>
           </div>
-          <div className="grid gap-x-6 gap-y-4 lg:grid-cols-2">
-            {[4, 3, 2, 1].map((floor) => (
-              <div key={floor}>
-                <div className="mb-1 text-sm font-bold text-slate-600">Етаж {floor}</div>
-                <FloorPlan
-                  floor={floor}
-                  cells={DORM_ONE_FLOORS[floor]}
-                  look={presenceLook}
-                  onSelect={() => navigate("/map")}
-                  selected={null}
-                />
-              </div>
-            ))}
+          <div className="max-w-4xl">
+            <MiniMap
+              apartments={map.apartments}
+              evacuation={evacuation}
+              kitchenBusy={busy}
+              kitchenTotal={kitchen?.devices.length ?? 10}
+            />
           </div>
-          <div className="flex flex-wrap gap-4 text-xs text-slate-600">
-            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-green-700 bg-green-100" />в общежитието</span>
-            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-amber-700 bg-amber-100" />чака отписване</span>
-            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-slate-400 bg-slate-100" />всички отписани</span>
-            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-slate-300 bg-white" />празен</span>
-          </div>
+          <MiniMapLegend evacuation={evacuation} />
         </section>
       )}
     </div>
