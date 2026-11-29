@@ -45,6 +45,7 @@ import CalendarPanel from "./CalendarPanel";
 import SignaturePad from "./SignaturePad";
 import Avatar from "./Avatar";
 import StaffOverview from "./StaffOverview";
+import DemoPanel from "./DemoPanel";
 import DutySwitch, { dutyLabel } from "./DutySwitch";
 import { formatDateOnlyBg, formatDateTimeBg, formatTimeBg } from "../utils/dateTime";
 import { validatePassword } from "../utils/passwordPolicy";
@@ -627,6 +628,8 @@ const AdminHome = ({ view = "overview" }) => {
             }}
           />
         )}
+
+        {!isAttendance && isAdmin && <DemoPanel />}
 
         {!isAttendance && (
           <StaffOverview

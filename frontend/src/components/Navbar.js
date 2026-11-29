@@ -17,12 +17,13 @@ import {
   FaTools,
   FaUserFriends,
 } from "react-icons/fa";
-import { getCurrentUser, getNotificationFeed } from "../api/auth";
+import { getCurrentUser, getDemoBanner, getNotificationFeed } from "../api/auth";
 import Avatar, { USER_UPDATED_EVENT } from "./Avatar";
 import { formatDateTimeBg } from "../utils/dateTime";
 import SosBanner from "./SosBanner";
 import RulesReminder from "./RulesReminder";
 import EvacuationBanner from "./EvacuationBanner";
+import { DEMO_CHANGED_EVENT } from "./DemoPanel";
 
 const SEEN_STORAGE_KEY = "notif_seen_ids";
 
@@ -98,6 +99,7 @@ const Navbar = () => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [demo, setDemo] = useState(false);
   const moreRef = useRef(null);
 
   const handleLogout = () => {
@@ -161,6 +163,21 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", onClick);
   }, [open]);
 
+  // "ДЕМО" label while demo data is loaded.
+  useEffect(() => {
+    if (!token) {
+      setDemo(false);
+      return undefined;
+    }
+    const check = () =>
+      getDemoBanner(token)
+        .then((data) => setDemo(Boolean(data?.active)))
+        .catch(() => setDemo(false));
+    check();
+    window.addEventListener(DEMO_CHANGED_EVENT, check);
+    return () => window.removeEventListener(DEMO_CHANGED_EVENT, check);
+  }, [token]);
+
   // Close "Още" on navigation, outside click or Escape.
   useEffect(() => {
     setMoreOpen(false);
@@ -208,7 +225,14 @@ const Navbar = () => {
               <span className="text-[#791c1c] font-black text-lg leading-none select-none">У</span>
             </div>
             <div className="min-w-0">
-              <div className="text-white font-bold text-base sm:text-lg leading-tight tracking-wider">УКТЦ</div>
+              <div className="text-white font-bold text-base sm:text-lg leading-tight tracking-wider flex items-center gap-2">
+                УКТЦ
+                {demo && (
+                  <span className="rounded bg-violet-500 px-1.5 py-0.5 text-[10px] font-extrabold tracking-widest text-white" title="Заредени са демо данни">
+                    ДЕМО
+                  </span>
+                )}
+              </div>
               <div className="text-red-200 text-[10px] leading-tight uppercase tracking-[0.2em] sm:tracking-widest truncate">
                 Система за присъствие
               </div>

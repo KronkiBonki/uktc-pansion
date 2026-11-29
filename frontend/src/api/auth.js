@@ -430,3 +430,13 @@ export const moveVisit = async (token, id, status) =>
 // period: "day" | "week" | "month" | "term" | "year"; dormitory: "1" | "2" | "" (both)
 export const getStats = async (token, period, dormitory) =>
   getJson(token, `/stats?period=${encodeURIComponent(period)}${dormitory ? `&dormitory=${encodeURIComponent(dormitory)}` : ""}`);
+
+// --- Demo mode --------------------------------------------------------------
+
+export const getDemoStatus = async (token) => getJson(token, "/demo");
+
+export const getDemoBanner = async (token) => getJson(token, "/demo/banner");
+
+export const loadDemo = async (token) => requestJson(`${API_BASE}/demo/load`, jsonBody(token, "POST", {}));
+
+export const clearDemo = async (token) => requestJson(`${API_BASE}/demo/clear`, jsonBody(token, "POST", {}));
