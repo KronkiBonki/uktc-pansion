@@ -248,36 +248,6 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
             )}
           </section>
 
-          {map?.dormitory === "1" && (
-            <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-lg font-extrabold text-slate-900">Общежитие 1 на един поглед</h2>
-                <Link to="/map" className="text-sm font-semibold">
-                  Отвори картата →
-                </Link>
-              </div>
-              <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-                {[4, 3, 2, 1].map((floor) => (
-                  <div key={floor}>
-                    <div className="mb-1 text-xs font-bold text-slate-500">Етаж {floor}</div>
-                    <FloorPlan
-                      floor={floor}
-                      cells={DORM_ONE_FLOORS[floor]}
-                      look={presenceLook}
-                      onSelect={() => navigate("/map")}
-                      selected={null}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-4 text-xs text-slate-600">
-                <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-green-700 bg-green-100" />в общежитието</span>
-                <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-amber-700 bg-amber-100" />чака отписване</span>
-                <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-slate-400 bg-slate-100" />всички отписани</span>
-                <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-slate-300 bg-white" />празен</span>
-              </div>
-            </section>
-          )}
         </div>
 
         <div className="space-y-5">
@@ -324,6 +294,37 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
           )}
         </div>
       </div>
+
+      {map?.dormitory === "1" && (
+        <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-lg font-extrabold text-slate-900">Общежитие 1 на един поглед</h2>
+            <Link to="/map" className="text-sm font-semibold">
+              Отвори картата →
+            </Link>
+          </div>
+          <div className="grid gap-x-6 gap-y-4 lg:grid-cols-2">
+            {[4, 3, 2, 1].map((floor) => (
+              <div key={floor}>
+                <div className="mb-1 text-sm font-bold text-slate-600">Етаж {floor}</div>
+                <FloorPlan
+                  floor={floor}
+                  cells={DORM_ONE_FLOORS[floor]}
+                  look={presenceLook}
+                  onSelect={() => navigate("/map")}
+                  selected={null}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-4 text-xs text-slate-600">
+            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-green-700 bg-green-100" />в общежитието</span>
+            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-amber-700 bg-amber-100" />чака отписване</span>
+            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-slate-400 bg-slate-100" />всички отписани</span>
+            <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded border border-slate-300 bg-white" />празен</span>
+          </div>
+        </section>
+      )}
     </div>
   );
 };
