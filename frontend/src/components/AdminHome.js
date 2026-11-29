@@ -29,6 +29,7 @@ import {
   getCurrentUser,
   getOccupancySummary,
   getPendingRequests,
+  getKitchen,
   getRepairRequests,
   getRoster,
   getRecentNotifications,
@@ -187,6 +188,7 @@ const AdminHome = ({ view = "overview" }) => {
   const [rosterSearch, setRosterSearch] = useState("");
   const [pendingRequests, setPendingRequests] = useState([]);
   const [repairs, setRepairs] = useState([]);
+  const [kitchen, setKitchen] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [managedUsers, setManagedUsers] = useState([]);
   const [calendarMonth, setCalendarMonth] = useState(currentMonthValue());
@@ -241,6 +243,9 @@ const AdminHome = ({ view = "overview" }) => {
       getRepairRequests(token)
         .then((data) => setRepairs(Array.isArray(data) ? data : []))
         .catch(() => setRepairs([])),
+      getKitchen(token)
+        .then((data) => setKitchen(data || null))
+        .catch(() => setKitchen(null)),
       fetchCalendar(calendarMonth),
     ];
 
@@ -598,6 +603,8 @@ const AdminHome = ({ view = "overview" }) => {
 
   const openRepairs = repairs.filter((repair) => repair.status === "new" || repair.status === "in_progress");
   const urgentRepairs = openRepairs.filter((repair) => repair.urgent).length;
+  const busyDevices = kitchen ? kitchen.devices.filter((device) => device.used_by).length : 0;
+  const kitchenPending = kitchen ? kitchen.pending.length : 0;
 
   if (loading) {
     return (
@@ -666,7 +673,13 @@ const AdminHome = ({ view = "overview" }) => {
                 hint={urgentRepairs > 0 ? `${urgentRepairs} спешни` : "Няма спешни"}
                 tone={urgentRepairs > 0 ? "red" : "slate"}
               />
-              <OverviewCard to="/announcements" value="+" label="Съобщения" hint="Публикувай съобщение" tone="slate" />
+              <OverviewCard
+                to="/kitchen"
+                value={kitchen ? `${busyDevices} / ${kitchen.devices.length}` : "-"}
+                label="Заети уреди в кухнята"
+                hint={kitchenPending > 0 ? `${kitchenPending} чакащи заявки за кухнята` : "Няма чакащи за кухнята"}
+                tone={kitchenPending > 0 ? "amber" : "slate"}
+              />
             </div>
 
             <AnnouncementsPreview limit={2} />

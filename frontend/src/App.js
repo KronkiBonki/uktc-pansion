@@ -11,6 +11,7 @@ import ForgotPassword from "./components/ForgotPassword";
 import ResetPassword from "./components/ResetPassword";
 import Repairs from "./components/Repairs";
 import Announcements from "./components/Announcements";
+import Kitchen from "./components/Kitchen";
 
 
 function App() {
@@ -29,6 +30,7 @@ function App() {
                 <Route path="/home" element={<Home />} />
                 <Route path="/repairs" element={<Repairs />} />
                 <Route path="/announcements" element={<Announcements />} />
+                <Route path="/kitchen" element={<Kitchen />} />
             </Routes>
         </Router>
     );

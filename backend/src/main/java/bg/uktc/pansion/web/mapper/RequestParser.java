@@ -2,6 +2,7 @@ package bg.uktc.pansion.web.mapper;
 
 import bg.uktc.pansion.domain.enums.Dormitory;
 import bg.uktc.pansion.domain.enums.EnrollmentStatus;
+import bg.uktc.pansion.domain.enums.KitchenDevice;
 import bg.uktc.pansion.domain.enums.RepairCategory;
 import bg.uktc.pansion.domain.enums.RepairStatus;
 import bg.uktc.pansion.domain.enums.Role;
@@ -61,6 +62,27 @@ public final class RequestParser {
             throw new BadRequestException("Невалидна аудитория.");
         }
         return dormitory;
+    }
+
+    public static java.util.Set<KitchenDevice> kitchenDevices(java.util.List<String> values) {
+        java.util.Set<KitchenDevice> result = java.util.EnumSet.noneOf(KitchenDevice.class);
+        if (values == null) {
+            return result;
+        }
+        try {
+            values.forEach(value -> result.add(KitchenDevice.fromValue(value)));
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException("Невалиден уред.");
+        }
+        return result;
+    }
+
+    public static KitchenDevice kitchenDevice(String value) {
+        try {
+            return KitchenDevice.fromValue(value);
+        } catch (IllegalArgumentException exception) {
+            throw new BadRequestException("Невалиден уред.");
+        }
     }
 
     public static LocalDate requiredDate(String value) {

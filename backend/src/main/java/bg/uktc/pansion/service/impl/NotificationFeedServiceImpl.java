@@ -1,21 +1,26 @@
 package bg.uktc.pansion.service.impl;
 
 import bg.uktc.pansion.domain.entity.Announcement;
+import bg.uktc.pansion.domain.entity.KitchenRequest;
 import bg.uktc.pansion.domain.entity.RepairRequest;
 import bg.uktc.pansion.domain.entity.StudentStatus;
 import bg.uktc.pansion.domain.entity.User;
 import bg.uktc.pansion.domain.enums.ApprovalStatus;
 import bg.uktc.pansion.domain.enums.Dormitory;
 import bg.uktc.pansion.domain.enums.EnrollmentStatus;
+import bg.uktc.pansion.domain.enums.KitchenDevice;
+import bg.uktc.pansion.domain.enums.KitchenRequestStatus;
 import bg.uktc.pansion.domain.enums.RepairStatus;
 import bg.uktc.pansion.domain.enums.Role;
 import bg.uktc.pansion.repository.AnnouncementRepository;
+import bg.uktc.pansion.repository.KitchenRequestRepository;
 import bg.uktc.pansion.repository.RepairRequestRepository;
 import bg.uktc.pansion.repository.StudentStatusRepository;
 import bg.uktc.pansion.service.NotificationFeedItem;
 import bg.uktc.pansion.service.NotificationFeedService;
 import bg.uktc.pansion.service.UserService;
 import bg.uktc.pansion.service.support.DateTimeService;
+import bg.uktc.pansion.service.support.KitchenRules;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +38,8 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
     private final StudentStatusRepository statusRepository;
     private final RepairRequestRepository repairRepository;
     private final AnnouncementRepository announcementRepository;
+    private final KitchenRequestRepository kitchenRepository;
+    private final KitchenRules kitchenRules;
     private final Clock clock;
     private final UserService userService;
     private final DateTimeService dateTime;
@@ -40,12 +47,16 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
     public NotificationFeedServiceImpl(StudentStatusRepository statusRepository,
                                        RepairRequestRepository repairRepository,
                                        AnnouncementRepository announcementRepository,
+                                       KitchenRequestRepository kitchenRepository,
+                                       KitchenRules kitchenRules,
                                        Clock clock,
                                        UserService userService,
                                        DateTimeService dateTime) {
         this.statusRepository = statusRepository;
         this.repairRepository = repairRepository;
         this.announcementRepository = announcementRepository;
+        this.kitchenRepository = kitchenRepository;
+        this.kitchenRules = kitchenRules;
         this.clock = clock;
         this.userService = userService;
         this.dateTime = dateTime;
@@ -65,6 +76,41 @@ public class NotificationFeedServiceImpl implements NotificationFeedService {
             items.addAll(studentFeed(user));
         }
         items.addAll(recentAnnouncements(user, now));
+        items.addAll(kitchenItems(user, now));
+        return items;
+    }
+
+    /** Approvers (admins, dorm 1 counselors): kitchen requests waiting for approval. Students: decisions on their requests (last 2 h). */
+    private List<NotificationFeedItem> kitchenItems(User user, Instant now) {
+        List<NotificationFeedItem> items = new ArrayList<>();
+        if (kitchenRules.canReview(user.getRole(), user.getDormitory())) {
+            for (KitchenRequest request : kitchenRepository.findByStatusSince(
+                    List.of(KitchenRequestStatus.PENDING), now.minus(Duration.ofHours(24)))) {
+                items.add(new NotificationFeedItem(
+                        "kitchen-" + request.getId(),
+                        "kitchen_request",
+                        "info",
+                        request.getDevices().stream().allMatch(item -> item.getDevice().group() == KitchenDevice.Group.LAUNDRY)
+                                ? "Заявка за пране" : "Заявка за кухнята",
+                        request.getStudent().getFullName()
+                                + (request.getStudent().getRoom() == null ? "" : " — стая " + request.getStudent().getRoom()),
+                        request.getCreatedAt()));
+            }
+        } else if (user.getRole() == Role.STUDENT) {
+            for (KitchenRequest request : kitchenRepository.findByStudentSince(user.getId(), now.minus(Duration.ofHours(2)))) {
+                if (request.getStatus() != KitchenRequestStatus.APPROVED && request.getStatus() != KitchenRequestStatus.REJECTED) {
+                    continue;
+                }
+                boolean approved = request.getStatus() == KitchenRequestStatus.APPROVED;
+                items.add(new NotificationFeedItem(
+                        "kitchen-" + request.getId() + "-" + request.getStatus().getValue(),
+                        "kitchen_request",
+                        approved ? "success" : "warning",
+                        approved ? "Кухнята е одобрена" : "Заявката за кухнята е отказана",
+                        approved ? "Можете да отидете. Натиснете „Приключих“, когато свършите." : "Опитайте по-късно.",
+                        request.getReviewedAt() == null ? request.getCreatedAt() : request.getReviewedAt()));
+            }
+        }
         return items;
     }
 

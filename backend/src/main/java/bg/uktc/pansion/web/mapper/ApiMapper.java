@@ -3,6 +3,7 @@ package bg.uktc.pansion.web.mapper;
 import bg.uktc.pansion.domain.entity.Announcement;
 import bg.uktc.pansion.domain.entity.CalendarEvent;
 import bg.uktc.pansion.domain.entity.EmailNotification;
+import bg.uktc.pansion.domain.entity.KitchenRequest;
 import bg.uktc.pansion.domain.entity.RepairRequest;
 import bg.uktc.pansion.domain.entity.StudentStatus;
 import bg.uktc.pansion.domain.entity.User;
@@ -11,6 +12,7 @@ import bg.uktc.pansion.domain.enums.Role;
 import bg.uktc.pansion.repository.projection.DailySummaryRow;
 import bg.uktc.pansion.repository.projection.OccupancyRow;
 import bg.uktc.pansion.service.CalendarSnapshot;
+import bg.uktc.pansion.service.KitchenSnapshot;
 import bg.uktc.pansion.service.NotificationFeedItem;
 import bg.uktc.pansion.service.RosterEntry;
 import bg.uktc.pansion.web.dto.response.AnnouncementResponse;
@@ -19,6 +21,8 @@ import bg.uktc.pansion.web.dto.response.CalendarDataResponse;
 import bg.uktc.pansion.web.dto.response.CalendarEventResponse;
 import bg.uktc.pansion.web.dto.response.DailySummaryResponse;
 import bg.uktc.pansion.web.dto.response.HistoryEntryResponse;
+import bg.uktc.pansion.web.dto.response.KitchenRequestResponse;
+import bg.uktc.pansion.web.dto.response.KitchenSnapshotResponse;
 import bg.uktc.pansion.web.dto.response.NotificationFeedItemResponse;
 import bg.uktc.pansion.web.dto.response.NotificationResponse;
 import bg.uktc.pansion.web.dto.response.OccupancySummaryResponse;
@@ -181,6 +185,59 @@ public final class ApiMapper {
                 author == null ? null : author.getAvatar(),
                 announcement.getCreatedAt(),
                 announcement.getUpdatedAt());
+    }
+
+    public static KitchenSnapshotResponse toKitchenSnapshot(KitchenSnapshot snapshot) {
+        var inUse = snapshot.inUse();
+        List<KitchenSnapshotResponse.DeviceState> devices = snapshot.devices().stream()
+                .map(state -> {
+                    KitchenRequest request = state.usedBy();
+                    KitchenSnapshotResponse.UsedBy usedBy = request == null ? null : new KitchenSnapshotResponse.UsedBy(
+                            request.getId(),
+                            request.getStudent().getFullName(),
+                            request.getStudent().getRoom(),
+                            value(request.getStudent().getDormitory()));
+                    return new KitchenSnapshotResponse.DeviceState(
+                            state.device().getValue(), state.device().group().name().toLowerCase(), usedBy, state.until());
+                })
+                .toList();
+        return new KitchenSnapshotResponse(
+                snapshot.staffView(),
+                snapshot.canReview(),
+                devices,
+                snapshot.pending().stream().map(request -> toKitchenRequest(request, inUse)).toList(),
+                snapshot.active().stream().map(request -> toKitchenRequest(request, inUse)).toList(),
+                snapshot.mine().stream().map(request -> toKitchenRequest(request, inUse)).toList());
+    }
+
+    private static KitchenRequestResponse toKitchenRequest(
+            KitchenRequest request,
+            java.util.Map<Long, java.util.Map<bg.uktc.pansion.domain.enums.KitchenDevice, java.time.Instant>> inUse) {
+        User student = request.getStudent();
+        User reviewer = request.getReviewedBy();
+        var active = inUse.getOrDefault(request.getId(), java.util.Map.of());
+        List<KitchenRequestResponse.Device> devices = request.getDevices().stream()
+                .map(item -> new KitchenRequestResponse.Device(
+                        item.getDevice().getValue(),
+                        item.getDevice().group().name().toLowerCase(),
+                        item.getReleasedAt() != null,
+                        active.containsKey(item.getDevice()),
+                        request.getReviewedAt() == null ? null : request.getReviewedAt().plus(item.getDevice().maxUse())))
+                .toList();
+        return new KitchenRequestResponse(
+                request.getId(),
+                student.getId(),
+                student.getFullName(),
+                student.getRoom(),
+                value(student.getDormitory()),
+                devices,
+                request.getNote(),
+                value(request.getStatus()),
+                !active.isEmpty(),
+                reviewer == null ? null : reviewer.getFullName(),
+                request.getReviewedAt(),
+                request.getFinishedAt(),
+                request.getCreatedAt());
     }
 
     public static RosterEntryResponse toRosterEntry(RosterEntry entry) {

@@ -272,3 +272,21 @@ export const deleteAnnouncement = async (token, id) =>
 // dormitory: "1", "2" or "both"
 export const setDuty = async (token, dormitory) =>
   requestJson(`${API_BASE}/users/me/duty`, jsonBody(token, "PUT", { dormitory }));
+
+// --- Kitchen & laundry -----------------------------------------------------
+
+export const getKitchen = async (token) =>
+  requestJson(`${API_BASE}/kitchen`, {
+    headers: authHeaders(token, { Accept: "application/json" }),
+  });
+
+// payload: { devices: ["oven", "stove2", "washer1", "dryer"], note }
+export const createKitchenRequest = async (token, payload) =>
+  requestJson(`${API_BASE}/kitchen/requests`, jsonBody(token, "POST", payload));
+
+// action: "approve" | "reject" | "finish" | "cancel"
+export const kitchenRequestAction = async (token, id, action) =>
+  requestJson(`${API_BASE}/kitchen/requests/${id}/${action}`, jsonBody(token, "POST", {}));
+
+export const releaseKitchenDevice = async (token, id, device) =>
+  requestJson(`${API_BASE}/kitchen/requests/${id}/devices/${device}/release`, jsonBody(token, "POST", {}));
