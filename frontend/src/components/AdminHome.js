@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   FaCheckCircle,
   FaClock,
@@ -44,7 +44,7 @@ import {
 import CalendarPanel from "./CalendarPanel";
 import SignaturePad from "./SignaturePad";
 import Avatar from "./Avatar";
-import { AnnouncementsPreview } from "./Announcements";
+import StaffOverview from "./StaffOverview";
 import DutySwitch, { dutyLabel } from "./DutySwitch";
 import { formatDateOnlyBg, formatDateTimeBg, formatTimeBg } from "../utils/dateTime";
 import { validatePassword } from "../utils/passwordPolicy";
@@ -133,28 +133,6 @@ const validateManagedUserForm = (form, { requirePassword }) => {
 
   return "";
 };
-
-const OVERVIEW_TONES = {
-  green: "border-green-100 bg-green-50 text-green-800",
-  amber: "border-amber-100 bg-amber-50 text-amber-800",
-  red: "border-red-200 bg-red-50 text-red-700",
-  slate: "border-slate-200 bg-white text-slate-800",
-};
-
-// A summary card on the overview page that links to the full section.
-const OverviewCard = ({ to, value, label, hint, tone = "slate" }) => (
-  <Link
-    to={to}
-    className={`group rounded-2xl border p-5 shadow-sm transition-shadow hover:shadow-md ${OVERVIEW_TONES[tone] || OVERVIEW_TONES.slate}`}
-  >
-    <div className="text-3xl font-bold">{value}</div>
-    <div className="mt-1 text-sm font-semibold">{label}</div>
-    <div className="mt-0.5 flex items-center justify-between text-xs opacity-80">
-      <span>{hint}</span>
-      <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">→</span>
-    </div>
-  </Link>
-);
 
 const StatCard = ({ value, label, tone = "slate" }) => {
   const toneClass =
@@ -606,13 +584,6 @@ const AdminHome = ({ view = "overview" }) => {
     URL.revokeObjectURL(url);
   };
 
-  const openRepairs = repairs.filter((repair) => repair.status === "new" || repair.status === "in_progress");
-  const urgentRepairs = openRepairs.filter((repair) => repair.urgent).length;
-  const busyDevices = kitchen ? kitchen.devices.filter((device) => device.used_by).length : 0;
-  const kitchenPending = kitchen ? kitchen.pending.length : 0;
-  const inspectedToday = inspections ? inspections.filter((apartment) => apartment.today).length : 0;
-  const failedToday = inspections ? inspections.filter((apartment) => apartment.today && !apartment.today.passed).length : 0;
-  const repeatOffenders = inspections ? inspections.filter((apartment) => apartment.repeat_offender).length : 0;
 
   if (loading) {
     return (
@@ -628,7 +599,7 @@ const AdminHome = ({ view = "overview" }) => {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
-              {isAttendance ? "Присъствие на учениците" : isAdmin ? "Административен панел" : "Панел на възпитателя"}
+              {isAttendance ? "Присъствие на учениците" : `Добър ден, ${(currentUser?.full_name || "").split(" ")[0]}`}
             </h1>
             <p className="text-sm text-slate-500 mt-1">
               Влезли сте като <span className="font-semibold">{currentUser?.full_name}</span> ({getRoleLabel(currentUser?.role)}).
@@ -658,55 +629,14 @@ const AdminHome = ({ view = "overview" }) => {
         )}
 
         {!isAttendance && (
-          <>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              <OverviewCard
-                to="/attendance"
-                value={occupancy ? `${occupancy.enrolled} / ${occupancy.total_students}` : "-"}
-                label="В общежитието сега"
-                hint={occupancy ? `${occupancy.away} извън · ${occupancy.pending} чакащи` : "Присъствие"}
-                tone="green"
-              />
-              <OverviewCard
-                to="/attendance"
-                value={pendingRequests.length}
-                label="Чакащи заявки за отписване"
-                hint={pendingRequests.length > 0 ? "Прегледай и подпиши" : "Няма чакащи"}
-                tone="amber"
-              />
-              <OverviewCard
-                to="/repairs"
-                value={openRepairs.length}
-                label="Отворени ремонти"
-                hint={urgentRepairs > 0 ? `${urgentRepairs} спешни` : "Няма спешни"}
-                tone={urgentRepairs > 0 ? "red" : "slate"}
-              />
-              <OverviewCard
-                to="/kitchen"
-                value={kitchen ? `${busyDevices} / ${kitchen.devices.length}` : "-"}
-                label="Заети уреди в кухнята"
-                hint={kitchenPending > 0 ? `${kitchenPending} чакащи заявки за кухнята` : "Няма чакащи за кухнята"}
-                tone={kitchenPending > 0 ? "amber" : "slate"}
-              />
-              <OverviewCard
-                to="/inspections"
-                value={inspections ? `${inspectedToday} / ${inspections.length}` : "-"}
-                label="Проверени апартаменти днес"
-                hint={
-                  repeatOffenders > 0
-                    ? `${repeatOffenders} неизрядни 3+ пъти тази седмица`
-                    : failedToday > 0
-                      ? `${failedToday} неизрядни днес`
-                      : inspectedToday > 0
-                        ? "Всички проверени са изрядни"
-                        : "Още няма проверки днес"
-                }
-                tone={repeatOffenders > 0 ? "red" : failedToday > 0 ? "amber" : "slate"}
-              />
-            </div>
-
-            <AnnouncementsPreview limit={2} />
-          </>
+          <StaffOverview
+            user={currentUser}
+            occupancy={occupancy}
+            pendingRequests={pendingRequests}
+            repairs={repairs}
+            kitchen={kitchen}
+            inspections={inspections}
+          />
         )}
 
         {isAttendance && (

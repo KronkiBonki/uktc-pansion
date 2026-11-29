@@ -48,10 +48,10 @@ const PART_LABEL = (part, unit) =>
   ({ small: `${unit}М`, big: `${unit}Г`, corridor: "Коридор", toilet: "Тоалетна", bathroom: "Баня" })[part] || part;
 const SOS_LABEL = { sick: "Болен/а", injury: "Нараняване", room: "Проблем в стаята", safety: "Застрашен/а", other: "Друго" };
 
-const empty = (unit) => ({ unit, residents: [], inspection: null, inspection_parts: [], repairs: [], noise: [], sos: [] });
+export const emptyApartment = (unit) => ({ unit, residents: [], inspection: null, inspection_parts: [], repairs: [], noise: [], sos: [] });
 
 // How an apartment looks on the map for the chosen view.
-const lookFor = (apartment, layer, evacuation) => {
+export const lookFor = (apartment, layer, evacuation) => {
   const a = apartment;
   const residents = a.residents;
   if (layer === "evacuation" && evacuation) {
@@ -393,7 +393,7 @@ const DormMap = () => {
     () => Object.fromEntries((data?.apartments || []).map((apartment) => [apartment.unit, apartment])),
     [data]
   );
-  const apartment = (unit) => apartments[unit] || empty(unit);
+  const apartment = (unit) => apartments[unit] || emptyApartment(unit);
 
   const kitchenInfo = useMemo(() => {
     if (!kitchen?.devices) return {};
