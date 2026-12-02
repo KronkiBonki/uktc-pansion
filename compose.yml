@@ -30,7 +30,8 @@ services:
       DB_NAME: checkin_checkout
       DB_USER: root
       DB_PASSWORD: rootpassword
-      JWT_SECRET: change_this_to_a_secure_random_secret_in_production
+      # Signs the login tokens. Must be a long random value of your own, set in .env.
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (see .env.example)}
       SYSTEM_ADMIN_EMAIL: ${SYSTEM_ADMIN_EMAIL:-konstantinnikolaev2022@gmail.com}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
       MAIL_FROM: ${MAIL_FROM:-school.inventory.bot@gmail.com}
