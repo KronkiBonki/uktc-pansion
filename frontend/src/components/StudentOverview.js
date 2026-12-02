@@ -112,11 +112,11 @@ const StudentOverview = () => {
       }
     : { value: "–", sub: null, tone: "slate" };
 
-  // Гости
+  // Външни лица
   const nextVisit = visits.find((v) => ["inside", "approved", "pending"].includes(v.status));
   const visitCard = nextVisit
     ? { value: nextVisit.guest_name, sub: `${visitWhen(nextVisit)} · ${VISIT_STATUS[nextVisit.status].label}`, tone: nextVisit.status === "pending" ? "amber" : "green" }
-    : { value: "Няма заявени", sub: "Заяви гост", tone: "slate" };
+    : { value: "Няма заявени", sub: "Заяви външно лице", tone: "slate" };
 
   const activeSos = sos.find((alert) => alert.status !== "resolved");
 
@@ -192,7 +192,7 @@ const StudentOverview = () => {
         <Card to="/discipline" icon={FaGavel} title="Оборки" {...cleanups} />
         <Card to="/inspections" icon={FaBroom} title="Стаята ми днес" {...roomCard} />
         <Card to="/kitchen" icon={FaBlender} title="Кухня" {...kitchenCard} />
-        <Card to="/visitors" icon={FaUserFriends} title="Гости" {...visitCard} />
+        <Card to="/visitors" icon={FaUserFriends} title="Външни лица" {...visitCard} />
       </div>
     </div>
   );

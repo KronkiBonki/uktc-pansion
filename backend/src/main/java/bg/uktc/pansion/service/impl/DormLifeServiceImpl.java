@@ -88,10 +88,10 @@ public class DormLifeServiceImpl implements DormLifeService {
         LocalDate today = LocalDate.now(clock);
         String name = clean(guestName, 100);
         if (name == null) {
-            throw new BadRequestException("Въведете името на госта.");
+            throw new BadRequestException("Въведете името на външното лице.");
         }
         if (!visitRules.dateAllowed(date, today)) {
-            throw new BadRequestException("Гост може да се заяви от днес до " + VisitRules.MAX_DAYS_AHEAD + " дни напред.");
+            throw new BadRequestException("Външно лице може да се заяви от днес до " + VisitRules.MAX_DAYS_AHEAD + " дни напред.");
         }
         if (!visitRules.timeValid(time)) {
             throw new BadRequestException("Часът трябва да е във вида ЧЧ:ММ, напр. 17:30.");

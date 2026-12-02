@@ -395,7 +395,7 @@ const Stats = () => {
           <Kpi label="Дадени оборки" value={t.cleanups_given} delta={t.cleanups_given - p.cleanups_given} better={t.cleanups_given <= p.cleanups_given} note={`· ${t.cleanups_done} изпълнени`} />
           <Kpi label="Поправени ремонти" value={t.repairs_fixed} delta={t.repairs_fixed - p.repairs_fixed} better={t.repairs_fixed >= p.repairs_fixed} note={`· ср. ${hours(t.repair_fix_hours)}`} />
           <Kpi label="SOS сигнали" value={t.sos_alerts} delta={t.sos_alerts - p.sos_alerts} better={t.sos_alerts <= p.sos_alerts} note={`· отговор ${duration(t.sos_response_seconds)}`} />
-          <Kpi label="Гости" value={t.guests} delta={t.guests - p.guests} better note={`· кухня: ${t.kitchen_requests} заявки`} />
+          <Kpi label="Външни лица" value={t.guests} delta={t.guests - p.guests} better note={`· кухня: ${t.kitchen_requests} заявки`} />
         </div>
 
         <div className="flex justify-end">

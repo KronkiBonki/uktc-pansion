@@ -68,7 +68,7 @@ export const lookFor = (apartment, layer, evacuation) => {
     const pending = residents.some((r) => r.presence === "pending");
     const sickCount = residents.filter((r) => r.sick).length;
     const guests = (a.guests || []).length;
-    const caption = [`${inside}/${residents.length} тук`, sickCount ? `${sickCount} болен` : null, guests ? `+${guests} гост` : null]
+    const caption = [`${inside}/${residents.length} тук`, sickCount ? `${sickCount} болен` : null, guests ? `+${guests} външ.` : null]
       .filter(Boolean)
       .join(" · ");
     if (pending) return { ...COLORS.amber, caption, label: "има чакащо отписване" };
@@ -238,7 +238,7 @@ const ApartmentPanel = ({ apartment, evacuation, onClose, onToggleOut, busy }) =
 
         {(a.guests || []).length > 0 && (
           <section className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-            <h3 className="mb-1 text-sm font-bold uppercase tracking-wide text-blue-700">Гости в момента</h3>
+            <h3 className="mb-1 text-sm font-bold uppercase tracking-wide text-blue-700">Външни лица в момента</h3>
             <ul className="space-y-1 text-sm text-blue-900">
               {a.guests.map((g) => (
                 <li key={g.id}>

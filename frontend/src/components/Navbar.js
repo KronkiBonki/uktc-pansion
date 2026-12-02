@@ -56,7 +56,7 @@ const MENUS = {
     ],
     more: [
       { to: "/inspections", label: "Проверка на стаите", icon: FaBroom },
-      { to: "/visitors", label: "Гости", icon: FaUserFriends },
+      { to: "/visitors", label: "Външни лица", icon: FaUserFriends },
       { to: "/announcements", label: "Съобщения", icon: FaBullhorn },
       { to: "/repairs", label: "Ремонти", icon: FaTools },
       { to: "/sos", label: "SOS сигнали", icon: FaLifeRing },
@@ -68,7 +68,7 @@ const MENUS = {
     main: [
       HOME,
       { to: "/kitchen", label: "Кухня", icon: FaBlender },
-      { to: "/visitors", label: "Гости", icon: FaUserFriends },
+      { to: "/visitors", label: "Външни лица", icon: FaUserFriends },
     ],
     more: [
       { to: "/inspections", label: "Стаята ми", icon: FaBroom },

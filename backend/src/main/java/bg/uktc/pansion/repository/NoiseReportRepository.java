@@ -15,6 +15,7 @@ public interface NoiseReportRepository extends JpaRepository<NoiseReport, Long> 
     @Query("""
             select n from NoiseReport n
             left join fetch n.handledBy
+            left join fetch n.reporter
             where n.createdAt >= :since and (:dormitory is null or n.dormitory = :dormitory)
             order by n.createdAt desc
             """)
@@ -23,6 +24,7 @@ public interface NoiseReportRepository extends JpaRepository<NoiseReport, Long> 
     @Query("""
             select n from NoiseReport n
             left join fetch n.handledBy
+            left join fetch n.reporter
             where n.reporter.id = :reporterId and n.createdAt >= :since
             order by n.createdAt desc
             """)
@@ -31,6 +33,7 @@ public interface NoiseReportRepository extends JpaRepository<NoiseReport, Long> 
     @Query("""
             select n from NoiseReport n
             left join fetch n.handledBy
+            left join fetch n.reporter
             where n.id = :id
             """)
     Optional<NoiseReport> findByIdWithPeople(@Param("id") Long id);

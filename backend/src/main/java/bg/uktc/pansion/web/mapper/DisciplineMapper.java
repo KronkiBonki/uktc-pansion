@@ -71,6 +71,8 @@ public final class DisciplineMapper {
                 n.getRoom(),
                 value(n.getDormitory()),
                 n.getNote(),
+                name(n.getReporter()),
+                n.getReporter() == null ? null : n.getReporter().getRoom(),
                 value(n.getStatus()),
                 name(n.getHandledBy()),
                 n.getHandledAt(),

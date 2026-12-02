@@ -54,6 +54,8 @@ public final class DisciplineResponses {
             String room,
             String dormitory,
             String note,
+            String reporter_name,
+            String reporter_room,
             String status,
             String handled_by_name,
             Instant handled_at,

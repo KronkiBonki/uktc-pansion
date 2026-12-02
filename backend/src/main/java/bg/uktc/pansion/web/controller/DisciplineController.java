@@ -102,7 +102,7 @@ public class DisciplineController {
     public DisciplineResponses.NoiseSaved reportNoise(@AuthenticationPrincipal AppUserPrincipal principal,
                                                       @RequestBody DisciplineRequests.ReportNoise request) {
         var report = disciplineService.reportNoise(principal.getId(), request.room(), request.note());
-        return new DisciplineResponses.NoiseSaved("Сигналът е изпратен анонимно до възпитателя.",
+        return new DisciplineResponses.NoiseSaved("Сигналът е изпратен до възпитателя.",
                 DisciplineMapper.toNoise(report));
     }
 

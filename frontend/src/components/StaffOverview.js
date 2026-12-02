@@ -103,7 +103,7 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
     inspections && inspections.length - inspected && { n: inspections.length - inspected, text: "апартамента още не са проверени днес", to: "/inspections", btn: "Започни проверка", weight: 4 },
     recheck && { n: recheck, text: "апартамента чакат повторна проверка", to: "/inspections", btn: "Провери отново", weight: 4 },
     notMarked.length && { n: notMarked.length, text: "ученици не са отбелязани за днешната оборка", to: "/discipline", btn: "Отбележи", weight: 5 },
-    pendingVisits.length && { n: pendingVisits.length, text: "гости чакат одобрение", to: "/visitors", btn: "Към гостите", weight: 2 },
+    pendingVisits.length && { n: pendingVisits.length, text: "външни лица чакат одобрение", to: "/visitors", btn: "Към списъка", weight: 2 },
     newRepairs.length && { n: newRepairs.length, text: "нови заявки за ремонт", to: "/repairs", btn: "Виж", weight: 6 },
     missingRules && { n: missingRules, text: "ученици още не са потвърдили правилата", to: "/rules", btn: "Кои са", weight: 7 },
   ]
@@ -191,7 +191,7 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
           sub={[
             pendingRequests.length ? `${pendingRequests.length} чакат отписване` : null,
             sick.length ? `${sick.length} болни` : null,
-            guestsInside.length ? `${guestsInside.length} гости` : null,
+            guestsInside.length ? `${guestsInside.length} външни лица` : null,
           ]
             .filter(Boolean)
             .join(" · ") || "няма чакащи отписвания"}
@@ -285,7 +285,7 @@ const StaffOverview = ({ user, occupancy, pendingRequests, repairs, kitchen, ins
               )}
               {guestsInside.length > 0 && (
                 <div className="mt-3">
-                  <div className="text-xs font-bold uppercase tracking-wide text-blue-700">Гости в момента ({guestsInside.length})</div>
+                  <div className="text-xs font-bold uppercase tracking-wide text-blue-700">Външни лица в момента ({guestsInside.length})</div>
                   <ul className="mt-1 space-y-1 text-sm">
                     {guestsInside.map((v) => (
                       <li key={v.id}>

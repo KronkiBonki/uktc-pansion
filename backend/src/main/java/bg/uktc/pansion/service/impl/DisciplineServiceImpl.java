@@ -18,6 +18,7 @@ import bg.uktc.pansion.notification.event.PenaltyNoticeEvent;
 import bg.uktc.pansion.repository.CleanupSessionRepository;
 import bg.uktc.pansion.repository.DisciplinePenaltyRepository;
 import bg.uktc.pansion.repository.NoiseReportRepository;
+import bg.uktc.pansion.service.support.NoiseRules;
 import bg.uktc.pansion.repository.UserRepository;
 import bg.uktc.pansion.service.DisciplineService;
 import bg.uktc.pansion.service.StudentDiscipline;
@@ -42,7 +43,6 @@ public class DisciplineServiceImpl implements DisciplineService {
     static final int MAX_NOTE_LENGTH = 300;
     static final int MAX_NOISE_NOTE_LENGTH = 200;
     static final Duration NOISE_WINDOW = Duration.ofHours(48);
-    static final Duration NOISE_COOLDOWN = Duration.ofMinutes(10);
 
     private final DisciplinePenaltyRepository penalties;
     private final CleanupSessionRepository sessions;
@@ -238,13 +238,21 @@ public class DisciplineServiceImpl implements DisciplineService {
             throw new BadRequestException("Въведете стаята, от която идва шумът.");
         }
         String text = clean(note, MAX_NOISE_NOTE_LENGTH);
-        boolean tooSoon = noiseReports.findByReporterSince(student.getId(), clock.instant().minus(NOISE_COOLDOWN))
-                .stream().findAny().isPresent();
-        if (tooSoon) {
-            throw new TooManyRequestsException("Вече подадохте сигнал преди малко. Опитайте отново след 10 минути.");
-        }
+
+        // Quiet hours only, at most two per night, the second 15 minutes after the first.
+        java.time.ZoneId zone = clock.getZone();
+        java.time.LocalDateTime now = java.time.LocalDateTime.now(clock);
+        java.time.Instant nightStart = NoiseRules.nightStart(now).atZone(zone).toInstant();
+        List<java.time.LocalDateTime> tonight = noiseReports.findByReporterSince(student.getId(), nightStart).stream()
+                .map(report -> java.time.LocalDateTime.ofInstant(report.getCreatedAt(), zone))
+                .toList();
+        NoiseRules.refusal(now, tonight).ifPresent(reason -> {
+            throw new TooManyRequestsException(reason);
+        });
+
         NoiseReport report = noiseReports.save(new NoiseReport(student, student.getDormitory(), cleanRoom, text));
         events.publishEvent(new NoiseReportedEvent(cleanRoom, student.getDormitory(), text,
+                student.getFullName(), student.getRoom(),
                 userRepository.findStaffEmailsForDormitory(student.getDormitory())));
         return report;
     }

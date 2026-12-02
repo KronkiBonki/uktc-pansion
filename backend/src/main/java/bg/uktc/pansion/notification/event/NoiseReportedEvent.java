@@ -4,11 +4,13 @@ import bg.uktc.pansion.domain.enums.Dormitory;
 
 import java.util.List;
 
-/** Someone reported noise from a room. The reporter is never included. */
+/** A student reported noise from a room. */
 public record NoiseReportedEvent(
         String room,
         Dormitory dormitory,
         String note,
+        String reporterName,
+        String reporterRoom,
         List<String> staffEmails
 ) {
 }

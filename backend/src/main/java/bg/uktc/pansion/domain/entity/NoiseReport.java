@@ -15,7 +15,7 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 
-/** "There is noise from room X." The reporter is stored only to limit spam and is never shown. */
+/** "There is noise from room X." Signed: staff see who sent it, so the reports are not abused. */
 @Entity
 @Table(name = "noise_reports")
 public class NoiseReport {

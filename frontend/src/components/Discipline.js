@@ -391,7 +391,9 @@ const NoiseList = ({ reports, reload }) => {
   return (
     <div className="space-y-2">
       {error && <Notice kind="error">{error}</Notice>}
-      <p className="text-xs text-slate-500">Сигналите са анонимни — не се вижда кой ги е подал.</p>
+      <p className="text-xs text-slate-500">
+        Сигналите се подават между 22:00 и 01:00, до 2 на нощ от ученик. Виждате кой е подал всеки сигнал.
+      </p>
       {reports.map((report) => {
         const open = report.status === "open";
         return (
@@ -409,6 +411,12 @@ const NoiseList = ({ reports, reload }) => {
                 {formatDateTimeBg(report.created_at, { month: "short" })}
                 {report.note ? ` · „${report.note}“` : ""}
               </div>
+              {report.reporter_name && (
+                <div className="text-xs text-slate-500">
+                  Подаден от <b className="font-semibold text-slate-700">{report.reporter_name}</b>
+                  {report.reporter_room ? ` (стая ${report.reporter_room})` : ""}
+                </div>
+              )}
               {!open && (
                 <div className="text-xs text-slate-500">
                   Проверено от {report.handled_by_name} в {formatTimeBg(report.handled_at)}
@@ -671,7 +679,16 @@ const StaffView = ({ user }) => {
 
 // --- Student view ------------------------------------------------------------
 
+// Quiet hours for noise reports (the server checks this too, in Bulgarian time).
+const noiseOpenNow = () => {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Europe/Sofia" }).format(new Date())
+  );
+  return hour >= 22 || hour < 1;
+};
+
 const NoiseForm = () => {
+  const [open, setOpen] = useState(noiseOpenNow);
   const [room, setRoom] = useState("");
   const [note, setNote] = useState("");
   const [reports, setReports] = useState([]);
@@ -688,6 +705,11 @@ const NoiseForm = () => {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setOpen(noiseOpenNow()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   const send = async () => {
     if (!room.trim()) return setError("Въведете стаята, от която идва шумът.");
@@ -712,7 +734,13 @@ const NoiseForm = () => {
       <h2 className="flex items-center gap-2 font-bold text-slate-900">
         <FaVolumeUp className="text-[#791c1c]" /> Сигнал за шум
       </h2>
-      <p className="text-sm text-slate-500">Анонимно е — възпитателят вижда само стаята, не и кой е подал сигнала.</p>
+      <p className="text-sm text-slate-500">
+        Сигналът <b>не е анонимен</b> — възпитателят вижда кой го е подал. Може да се подава между <b>22:00 и 01:00</b>,
+        най-много <b>2 пъти за нощта</b>, като вторият — поне 15 минути след първия.
+      </p>
+      {!open && (
+        <Notice kind="error">В момента не може да се подава сигнал за шум. Опитайте между 22:00 и 01:00.</Notice>
+      )}
       <div className="grid gap-2 sm:grid-cols-[120px_1fr_auto]">
         <input
           aria-label="Стая"
@@ -733,7 +761,7 @@ const NoiseForm = () => {
         <button
           type="button"
           onClick={send}
-          disabled={busy}
+          disabled={busy || !open}
           className="rounded-lg bg-[#791c1c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#5f1616] disabled:opacity-60"
         >
           Изпрати

@@ -89,8 +89,8 @@ public class DormLifeController {
         String message = switch (next) {
             case APPROVED -> "Посещението е одобрено.";
             case REJECTED -> "Посещението е отказано.";
-            case INSIDE -> "Гостът е отбелязан като пристигнал.";
-            case LEFT -> "Гостът е отбелязан като тръгнал.";
+            case INSIDE -> "Външното лице е отбелязано като пристигнало.";
+            case LEFT -> "Външното лице е отбелязано като тръгнало.";
             case CANCELLED -> "Посещението е отменено.";
             case PENDING -> "Записано.";
         };

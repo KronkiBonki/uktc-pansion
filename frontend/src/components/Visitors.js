@@ -69,7 +69,7 @@ const StudentView = () => {
   const submit = async (event) => {
     event.preventDefault();
     if (!form.guest_name.trim()) {
-      setError("Въведете името на госта.");
+      setError("Въведете името на външното лице.");
       return;
     }
     setBusy(true);
@@ -108,10 +108,10 @@ const StudentView = () => {
   return (
     <div className="space-y-5">
       <form onSubmit={submit} className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 className="font-bold text-slate-900">Заяви гост</h2>
+        <h2 className="font-bold text-slate-900">Заяви външно лице</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="visit-name" className="mb-1 block text-sm font-semibold text-gray-600">Име на госта</label>
+            <label htmlFor="visit-name" className="mb-1 block text-sm font-semibold text-gray-600">Име на външното лице</label>
             <input id="visit-name" maxLength={100} value={form.guest_name} onChange={set("guest_name")} className={inputClass} />
           </div>
           <div>
@@ -263,7 +263,7 @@ const StaffView = () => {
       <Section
         title="В общежитието сега"
         list={inside}
-        empty="Няма гости в момента."
+        empty="Няма външни лица в момента."
         render={(v) => (
           <Row key={v.id} visit={v}>
             {button(v, "left", "Тръгна", "bg-slate-800 text-white hover:bg-slate-700")}
@@ -328,10 +328,10 @@ const Visitors = () => {
       <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:py-8">
         <div>
           <h1 className="flex items-center gap-2 text-xl font-bold text-gray-900">
-            <FaUserFriends className="text-[#791c1c]" /> Гости
+            <FaUserFriends className="text-[#791c1c]" /> Външни лица
           </h1>
           <p className="text-sm text-gray-500">
-            {staff ? "Одобряване на гости и отбелязване кога идват и си тръгват" : "Заяви гост — възпитателят трябва да го одобри"}
+            {staff ? "Одобряване на външни лица и отбелязване кога идват и си тръгват" : "Заяви външно лице — възпитателят трябва да го одобри"}
           </p>
         </div>
         {!user ? <div className="py-12 text-center text-slate-400">Зареждане...</div> : staff ? <StaffView /> : <StudentView />}

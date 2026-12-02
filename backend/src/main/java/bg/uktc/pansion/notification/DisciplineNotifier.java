@@ -43,8 +43,10 @@ public class DisciplineNotifier {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onNoiseReported(NoiseReportedEvent event) {
         StringBuilder body = new StringBuilder()
-                .append("Получен е анонимен сигнал за шум.\n\n")
+                .append("Получен е сигнал за шум.\n\n")
                 .append("Стая: ").append(event.room()).append('\n')
+                .append("Подаден от: ").append(event.reporterName())
+                .append(event.reporterRoom() == null ? "" : " (стая " + event.reporterRoom() + ")").append('\n')
                 .append("Общежитие: ").append(dormitoryLabel(event.dormitory())).append('\n');
         if (event.note() != null) {
             body.append("Бележка: ").append(event.note()).append('\n');
