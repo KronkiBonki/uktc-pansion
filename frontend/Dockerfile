@@ -12,6 +12,10 @@ COPY . .
 # a broken /api/api/v1 path that 404s.
 ENV REACT_APP_API_URL=""
 
+# The admin email shown on the sign-up page (passed from compose.yml).
+ARG REACT_APP_SYSTEM_ADMIN_EMAIL=""
+ENV REACT_APP_SYSTEM_ADMIN_EMAIL=$REACT_APP_SYSTEM_ADMIN_EMAIL
+
 RUN npm run build
 
 FROM nginx:alpine

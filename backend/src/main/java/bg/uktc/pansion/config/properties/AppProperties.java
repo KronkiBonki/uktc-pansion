@@ -17,7 +17,7 @@ public record AppProperties(
 ) {
     public AppProperties {
         if (systemAdminEmail == null || systemAdminEmail.isBlank()) {
-            systemAdminEmail = "zdravko.h.anev@gmail.com";
+            systemAdminEmail = "konstantinnikolaev2022@gmail.com";
         }
         systemAdminEmail = systemAdminEmail.trim().toLowerCase();
         if (frontendBaseUrl == null || frontendBaseUrl.isBlank()) {

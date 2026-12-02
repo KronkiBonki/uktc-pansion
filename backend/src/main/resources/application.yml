@@ -63,7 +63,7 @@ management:
       show-details: never
 
 app:
-  system-admin-email: ${SYSTEM_ADMIN_EMAIL:zdravko.h.anev@gmail.com}
+  system-admin-email: ${SYSTEM_ADMIN_EMAIL:konstantinnikolaev2022@gmail.com}
   frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:8080}
   timezone: ${APP_TIMEZONE:Europe/Sofia}
   jwt:

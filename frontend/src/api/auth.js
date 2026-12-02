@@ -4,7 +4,7 @@
 const ORIGIN = (process.env.REACT_APP_API_URL || "").replace(/\/+$/, "");
 const API_BASE = `${ORIGIN}/api/v1`;
 
-export const SYSTEM_ADMIN_EMAIL = (process.env.REACT_APP_SYSTEM_ADMIN_EMAIL || "zdravko.h.anev@gmail.com")
+export const SYSTEM_ADMIN_EMAIL = (process.env.REACT_APP_SYSTEM_ADMIN_EMAIL || "konstantinnikolaev2022@gmail.com")
   .trim()
   .toLowerCase();
 
