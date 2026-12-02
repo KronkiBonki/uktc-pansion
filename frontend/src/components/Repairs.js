@@ -15,9 +15,9 @@ import DutySwitch from "./DutySwitch";
 export const REPAIR_CATEGORIES = [
   { value: "door", label: "Врата / брава" },
   { value: "window", label: "Прозорец" },
-  { value: "heating", label: "Отопление" },
-  { value: "plumbing", label: "Вода / ВиК" },
-  { value: "electricity", label: "Ток / осветление" },
+  { value: "heating", label: "Отопление", urgent: true },
+  { value: "plumbing", label: "Вода / ВиК", urgent: true },
+  { value: "electricity", label: "Ток / осветление", urgent: true },
   { value: "furniture", label: "Мебели" },
   { value: "internet", label: "Интернет" },
   { value: "other", label: "Друго" },
@@ -82,7 +82,7 @@ const RequestCard = ({ request, staffView, children }) => (
 
 const StudentView = ({ requests, onCreated, room }) => {
   const defaultLocation = room ? `Стая ${room}` : "";
-  const [form, setForm] = useState({ location: defaultLocation, category: "", description: "", urgent: false });
+  const [form, setForm] = useState({ location: defaultLocation, category: "", description: "" });
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState({ text: "", type: "" });
 
@@ -103,10 +103,9 @@ const StudentView = ({ requests, onCreated, room }) => {
         location: form.location.trim(),
         category: form.category,
         description: form.description.trim(),
-        urgent: form.urgent,
       });
       setMessage({ text: result.message || "Заявката е изпратена.", type: "success" });
-      setForm({ location: defaultLocation, category: "", description: "", urgent: false });
+      setForm({ location: defaultLocation, category: "", description: "" });
       await onCreated();
     } catch (error) {
       setMessage({ text: errorText(error, "Грешка при изпращане."), type: "error" });
@@ -165,10 +164,12 @@ const StudentView = ({ requests, onCreated, room }) => {
             className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-[#791c1c] focus:outline-none"
           />
         </div>
-        <label className="flex items-center gap-2 text-sm text-slate-700">
-          <input type="checkbox" checked={form.urgent} onChange={(event) => update("urgent", event.target.checked)} />
-          Спешно (напр. теч на вода, няма отопление)
-        </label>
+        {REPAIR_CATEGORIES.find((category) => category.value === form.category)?.urgent && (
+          <p className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            <FaExclamationTriangle size={12} />
+            Проблеми с отопление, вода и ток се изпращат автоматично като спешни.
+          </p>
+        )}
         {message.text && (
           <div
             className={`rounded-lg px-3 py-2 text-sm ${

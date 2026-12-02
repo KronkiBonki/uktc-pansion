@@ -24,6 +24,14 @@ public enum RepairCategory implements PersistableEnum {
         return value;
     }
 
+    /**
+     * Heating, water and electricity problems are always urgent: they can flood a room or leave
+     * students without heat or light. Students no longer mark urgency themselves.
+     */
+    public boolean isUrgent() {
+        return this == HEATING || this == PLUMBING || this == ELECTRICITY;
+    }
+
     public static RepairCategory fromValue(String value) {
         if (value == null) {
             throw new IllegalArgumentException("Unknown repair category: null");

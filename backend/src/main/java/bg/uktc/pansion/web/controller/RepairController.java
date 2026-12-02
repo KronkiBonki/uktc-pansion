@@ -40,8 +40,7 @@ public class RepairController {
         var created = repairService.create(principal.getId(), new RepairRequestCommand(
                 request.location(),
                 RequestParser.repairCategory(request.category()),
-                request.description(),
-                Boolean.TRUE.equals(request.urgent())));
+                request.description()));
         return new RepairSaveResponse("Заявката за ремонт е изпратена.", ApiMapper.toRepairRequest(created));
     }
 

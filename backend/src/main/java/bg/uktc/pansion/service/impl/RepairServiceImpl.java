@@ -72,14 +72,16 @@ public class RepairServiceImpl implements RepairService {
             throw new BadRequestException("Моля, изберете вид на проблема.");
         }
 
+        // Urgency comes from the category, not from the student.
+        boolean urgent = command.category().isUrgent();
         RepairRequest request = repairRepository.save(
-                new RepairRequest(student, location, command.category(), description, command.urgent()));
+                new RepairRequest(student, location, command.category(), description, urgent));
 
         List<String> recipients = new ArrayList<>(userRepository.findStaffEmailsForDormitory(student.getDormitory()));
         recipients.addAll(userRepository.findMaintenanceEmails());
         events.publishEvent(new RepairRequestedEvent(
                 student.getEmail(), student.getFullName(), student.getDormitory(), location,
-                command.category(), description, command.urgent(), recipients));
+                command.category(), description, urgent, recipients));
         return request;
     }
 

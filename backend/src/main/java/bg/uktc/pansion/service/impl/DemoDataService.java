@@ -323,7 +323,7 @@ public class DemoDataService {
         };
         for (Object[] r : repairs) {
             User s = students.get((Integer) r[0]);
-            RepairRequest repair = new RepairRequest(s, (String) r[1], (RepairCategory) r[2], (String) r[3], (Boolean) r[4]);
+            RepairRequest repair = new RepairRequest(s, (String) r[1], (RepairCategory) r[2], (String) r[3], ((RepairCategory) r[2]).isUrgent());
             Instant created = at(today.minusDays((Integer) r[6]), 17, 40);
             if (created.isAfter(now)) {
                 created = now.minus(25, ChronoUnit.MINUTES);
