@@ -24,9 +24,9 @@ export const partLabel = (part, unit) => {
 };
 
 export const RATINGS = [
-  { value: "clean", label: "Чисто", active: "bg-green-600 text-white border-green-600", badge: "bg-green-100 text-green-800" },
-  { value: "ok", label: "Става", active: "bg-amber-500 text-white border-amber-500", badge: "bg-amber-100 text-amber-800" },
-  { value: "dirty", label: "Мръсно", active: "bg-red-600 text-white border-red-600", badge: "bg-red-100 text-red-800" },
+  { value: "clean", label: "Чисто", active: "bg-green-600 text-white border-green-600", badge: "bg-green-100 text-green-800", faint: "bg-green-50 border-green-200 text-green-800" },
+  { value: "ok", label: "Става", active: "bg-amber-500 text-white border-amber-500", badge: "bg-amber-100 text-amber-800", faint: "bg-amber-50 border-amber-200 text-amber-900" },
+  { value: "dirty", label: "Мръсно", active: "bg-red-600 text-white border-red-600", badge: "bg-red-100 text-red-800", faint: "bg-red-50 border-red-200 text-red-800" },
 ];
 
 const ratingInfo = (value) => RATINGS.find((rating) => rating.value === value);
@@ -76,19 +76,28 @@ const residentsFor = (apartment, bedroom) =>
 
 // The rating form for one apartment.
 const InspectionForm = ({ apartment, onClose, onSaved }) => {
+  // A recheck starts with an empty form; the first inspection's results are shown faintly
+  // on the buttons so the counselor sees what was wrong before giving the new rating.
+  const isRecheck = Boolean(apartment.today && !apartment.today.passed && apartment.today.recheck);
+  const previous = useMemo(
+    () => Object.fromEntries((apartment.today?.parts || []).map((item) => [item.part, item])),
+    [apartment]
+  );
   const initial = useMemo(() => {
     const ratings = {};
     const notes = {};
-    (apartment.today?.parts || []).forEach((item) => {
-      ratings[item.part] = item.rating;
-      notes[item.part] = item.note || "";
-    });
+    if (!isRecheck) {
+      (apartment.today?.parts || []).forEach((item) => {
+        ratings[item.part] = item.rating;
+        notes[item.part] = item.note || "";
+      });
+    }
     return { ratings, notes };
-  }, [apartment]);
+  }, [apartment, isRecheck]);
   const [ratings, setRatings] = useState(initial.ratings);
   const [notes, setNotes] = useState(initial.notes);
   const [openNotes, setOpenNotes] = useState(() => Object.keys(initial.notes).filter((part) => initial.notes[part]));
-  const [recheck, setRecheck] = useState(Boolean(apartment.today?.recheck));
+  const [recheck, setRecheck] = useState(Boolean(apartment.today?.recheck) && !isRecheck);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -130,6 +139,16 @@ const InspectionForm = ({ apartment, onClose, onSaved }) => {
           </button>
         </div>
 
+        {isRecheck && (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <FaRedo className="mt-0.5 shrink-0" size={12} />
+            <span>
+              <b>Повторна проверка.</b> Бледо оцветени са оценките от първата проверка
+              {apartment.today?.updated_at ? ` (${formatTimeBg(apartment.today.updated_at)})` : ""}. Дайте новата оценка.
+            </span>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={() => setAll("clean")}
@@ -140,12 +159,19 @@ const InspectionForm = ({ apartment, onClose, onSaved }) => {
 
         {PARTS.map((part) => {
           const people = part === "small" || part === "big" ? residentsFor(apartment, part) : [];
+          const before = isRecheck ? previous[part] : null;
           return (
             <div key={part} className="space-y-2 border-t border-slate-100 pt-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-semibold text-slate-900">{partLabel(part, apartment.unit)}</span>
                 {people.length > 0 && <span className="truncate text-xs text-slate-500">{people.join(", ")}</span>}
               </div>
+              {before && (
+                <p className="text-xs text-slate-500">
+                  Първа проверка: <b className="font-semibold">{ratingInfo(before.rating)?.label || before.rating}</b>
+                  {before.note ? ` — ${before.note}` : ""}
+                </p>
+              )}
               <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={partLabel(part, apartment.unit)}>
                 {RATINGS.map((rating) => (
                   <button
@@ -154,8 +180,13 @@ const InspectionForm = ({ apartment, onClose, onSaved }) => {
                     role="radio"
                     aria-checked={ratings[part] === rating.value}
                     onClick={() => setRatings((current) => ({ ...current, [part]: rating.value }))}
+                    title={before?.rating === rating.value ? "Оценка от първата проверка" : undefined}
                     className={`rounded-lg border-2 px-2 py-2 text-sm font-semibold ${
-                      ratings[part] === rating.value ? rating.active : "border-slate-200 text-slate-700 hover:border-slate-300"
+                      ratings[part] === rating.value
+                        ? rating.active
+                        : before?.rating === rating.value
+                          ? `${rating.faint} border-dashed`
+                          : "border-slate-200 text-slate-700 hover:border-slate-300"
                     }`}
                   >
                     {rating.label}
