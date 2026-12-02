@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { FaEye, FaEyeSlash, FaCheck, FaTimes, FaShieldAlt } from "react-icons/fa";
-import { register, SYSTEM_ADMIN_EMAIL } from "../api/auth";
+import { register, SIGNUP_EMAIL_DOMAINS, SYSTEM_ADMIN_EMAIL } from "../api/auth";
 import {
   passwordPolicyChecks,
   passwordStrengthScore,
@@ -30,6 +30,12 @@ const getErrors = ({ name, email, password, confirmPassword, dormitory }) => {
     errors.email = "Полето е задължително.";
   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmedEmail)) {
     errors.email = "Невалиден имейл адрес.";
+  } else if (
+    !isAdminEmail &&
+    SIGNUP_EMAIL_DOMAINS.length > 0 &&
+    !SIGNUP_EMAIL_DOMAINS.includes(trimmedEmail.slice(trimmedEmail.lastIndexOf("@") + 1))
+  ) {
+    errors.email = `Използвайте училищния си имейл (${SIGNUP_EMAIL_DOMAINS.map((d) => "@" + d).join(", ")}).`;
   }
 
   const passwordError = validatePassword(password);
@@ -152,6 +158,13 @@ const Register = () => {
               <div className="text-sm text-slate-600">
                 Роля не се избира ръчно. Само <span className="font-semibold">{SYSTEM_ADMIN_EMAIL}</span>{" "}
                 получава администраторски права, а всички останали профили се създават като ученици.
+                {SIGNUP_EMAIL_DOMAINS.length > 0 && (
+                  <>
+                    {" "}Регистрацията е само с училищен имейл (
+                    {SIGNUP_EMAIL_DOMAINS.map((d) => "@" + d).join(", ")}). Възпитателите получават
+                    профил от администратора.
+                  </>
+                )}
               </div>
             </div>
           </div>

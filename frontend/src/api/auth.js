@@ -8,6 +8,12 @@ export const SYSTEM_ADMIN_EMAIL = (process.env.REACT_APP_SYSTEM_ADMIN_EMAIL || "
   .trim()
   .toLowerCase();
 
+// Email domains allowed to sign up on their own (empty = any); same value as the backend's.
+export const SIGNUP_EMAIL_DOMAINS = (process.env.REACT_APP_SIGNUP_EMAIL_DOMAINS || "")
+  .split(",")
+  .map((domain) => domain.trim().toLowerCase().replace(/^@/, ""))
+  .filter(Boolean);
+
 export { API_BASE };
 
 const parseJson = async (response) => {

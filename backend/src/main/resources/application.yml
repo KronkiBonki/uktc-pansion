@@ -66,6 +66,7 @@ app:
   system-admin-email: ${SYSTEM_ADMIN_EMAIL:konstantinnikolaev2022@gmail.com}
   frontend-base-url: ${FRONTEND_BASE_URL:http://localhost:8080}
   timezone: ${APP_TIMEZONE:Europe/Sofia}
+  signup-email-domains: ${SIGNUP_EMAIL_DOMAINS:}
   jwt:
     secret: ${JWT_SECRET:f2d4c95ec095862af68ae607be05ae45556aa2ae2b87a9306185cac71295bae2}
     issuer: ${JWT_ISSUER:uktc-pansion}

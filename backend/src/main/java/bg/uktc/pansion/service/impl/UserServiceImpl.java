@@ -89,6 +89,14 @@ public class UserServiceImpl implements UserService {
         Role role = rolePolicy.roleForSelfRegistration(email);
         Dormitory dormitory = role.hasDormitory() ? command.dormitory() : null;
 
+        if (!rolePolicy.maySelfRegister(email)) {
+            String domains = rolePolicy.signupDomains().stream()
+                    .map(domain -> "@" + domain)
+                    .collect(java.util.stream.Collectors.joining(", "));
+            throw new BadRequestException("Регистрацията е само с училищен имейл (" + domains
+                    + "). Възпитателите получават профил от администратора.");
+        }
+
         validateNewUser(name, email, command.password(), role, dormitory);
         assertEmailAvailable(email);
 

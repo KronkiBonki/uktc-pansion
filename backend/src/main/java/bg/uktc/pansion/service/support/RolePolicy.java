@@ -4,6 +4,8 @@ import bg.uktc.pansion.config.properties.AppProperties;
 import bg.uktc.pansion.domain.enums.Role;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 /**
  * Central authority for role assignment rules (replaces the legacy {@code SystemRoles} helpers).
  *
@@ -35,6 +37,27 @@ public class RolePolicy {
     /** Role for a brand-new self-registration: admin only for the system email, otherwise student. */
     public Role roleForSelfRegistration(String email) {
         return isSystemAdminEmail(email) ? Role.ADMIN : Role.STUDENT;
+    }
+
+    /**
+     * Whether this email may create its own account. The system admin always may; everyone else
+     * needs one of the configured school domains (counselors get their accounts from the admin).
+     */
+    public boolean maySelfRegister(String email) {
+        if (isSystemAdminEmail(email)) {
+            return true;
+        }
+        List<String> domains = appProperties.signupDomainList();
+        if (domains.isEmpty()) {
+            return true;
+        }
+        String normalized = normalizeEmail(email);
+        int at = normalized.lastIndexOf('@');
+        return at >= 0 && domains.contains(normalized.substring(at + 1));
+    }
+
+    public List<String> signupDomains() {
+        return appProperties.signupDomainList();
     }
 
     /** Role for an admin-managed create/update, clamped to what the email is allowed to be. */
